@@ -28,6 +28,7 @@ import { OrganLookupForm } from '@/components/dashboard/organ-lookup-form';
 import { DonorLookupForm } from '@/components/dashboard/donor-lookup-form';
 import { lookupMedicine } from '@/app/actions';
 import { QRCodeCanvas } from 'qrcode.react';
+import { cn } from '@/lib/utils';
 
 
 type VerificationStatus = 'idle' | 'verifying' | 'verified' | 'error';
@@ -506,3 +507,5 @@ const DashboardPage = () => {
 };
 
 export default DashboardPage;
+
+    
