@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   Card,
   CardContent,
@@ -14,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Wallet, Mail, Lock, Loader2 } from 'lucide-react';
+import { Wallet, Mail, Lock, Loader2, Home } from 'lucide-react';
 import { useRoleStore } from '@/components/layout/header';
 import { useToast } from "@/hooks/use-toast";
 
@@ -92,7 +93,16 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-grid-white/[0.07] p-4">
+    <div className="relative flex items-center justify-center min-h-screen bg-grid-white/[0.07] p-4">
+      <div className="absolute top-4 left-4">
+        <Link href="/">
+          <Button variant="outline">
+            <Home className="mr-2 h-4 w-4" />
+            Back to Home
+          </Button>
+        </Link>
+      </div>
+
       <Tabs defaultValue="user" className="w-full max-w-md">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="user">User Login</TabsTrigger>

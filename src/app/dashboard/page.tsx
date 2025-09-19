@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Html5Qrcode } from 'html5-qrcode';
 import { useToast } from "@/hooks/use-toast";
@@ -10,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { QrCode, Search, FileCheck, ShieldAlert, Loader, X, Server, Database, Keyboard, Plus, Heart, User, Pill, Stethoscope, UserCheck, ShieldCheck, Camera, Upload } from 'lucide-react';
+import { QrCode, Search, FileCheck, ShieldAlert, Loader, X, Server, Database, Keyboard, Plus, Heart, User, Pill, Stethoscope, UserCheck, ShieldCheck, Camera, Upload, Home } from 'lucide-react';
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -128,6 +129,14 @@ const DashboardPage = () => {
 
   const getHtml5QrCodeInstance = () => {
     if (!html5QrCodeRef.current) {
+        // We need a dummy div for the initial instance if it doesn't exist
+        let dummyDiv = document.getElementById(qrReaderId);
+        if (!dummyDiv) {
+            dummyDiv = document.createElement('div');
+            dummyDiv.id = qrReaderId;
+            dummyDiv.style.display = 'none';
+            document.body.appendChild(dummyDiv);
+        }
         html5QrCodeRef.current = new Html5Qrcode(qrReaderId, { verbose: false });
     }
     return html5QrCodeRef.current;
@@ -182,7 +191,14 @@ const DashboardPage = () => {
   };
   
   const startCameraScan = () => {
-    if (!document.getElementById(qrReaderId)) return;
+    const qrReaderElem = document.getElementById(qrReaderId);
+    if (!qrReaderElem) {
+        toast({variant: 'destructive', title: 'Error', description: 'QR Reader element not found.'});
+        return;
+    }
+    
+    // Make it visible for the scanner
+    qrReaderElem.style.display = 'block';
 
     const html5QrCode = getHtml5QrCodeInstance();
 
@@ -204,7 +220,13 @@ const DashboardPage = () => {
   const stopCameraScan = () => {
     if (html5QrCodeRef.current?.isScanning) {
       html5QrCodeRef.current.stop()
-        .then(() => setIsScanning(false))
+        .then(() => {
+          const qrReaderElem = document.getElementById(qrReaderId);
+          if (qrReaderElem) {
+              qrReaderElem.style.display = 'none';
+          }
+          setIsScanning(false)
+        })
         .catch(err => console.error("Failed to stop QR scanner.", err));
     } else {
       setIsScanning(false);
@@ -217,20 +239,11 @@ const DashboardPage = () => {
     
     setVerificationResult(null);
 
-    // We need a dummy div for file scanning instance if it doesn't exist
-    let dummyDiv = document.getElementById('html5-qrcode-dummy-element-file');
-    if (!dummyDiv) {
-        dummyDiv = document.createElement('div');
-        dummyDiv.id = 'html5-qrcode-dummy-element-file';
-        dummyDiv.style.display = 'none';
-        document.body.appendChild(dummyDiv);
-    }
+    const html5QrCode = getHtml5QrCodeInstance();
 
     try {
-        const fileScanner = new Html5Qrcode('html5-qrcode-dummy-element-file', { verbose: false });
-        const decodedText = await fileScanner.scanFile(file, false);
+        const decodedText = await html5QrCode.scanFile(file, false);
         onScanSuccess(decodedText);
-        fileScanner.clear();
     } catch (err) {
         toast({ variant: 'destructive', title: "Scan Failed", description: "Could not find a QR code in the uploaded image." });
         console.error("File scan error:", err);
@@ -248,13 +261,21 @@ const DashboardPage = () => {
       <Header />
       <main className="container mx-auto px-4 md:px-6 py-24 sm:py-32 bg-transparent">
         <div className="max-w-5xl mx-auto">
-          <div className="text-center space-y-4 mb-16">
+          <div className="text-center space-y-4 mb-8">
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
               MedLedger Dashboard
             </h1>
             <p className="text-lg text-muted-foreground">
               Verify records, manage assets, and interact with the decentralized healthcare ecosystem.
             </p>
+          </div>
+          <div className="text-center mb-16">
+            <Link href="/">
+              <Button variant="outline">
+                <Home className="mr-2 h-4 w-4" />
+                Back to Welcome Page
+              </Button>
+            </Link>
           </div>
 
           <Card>
@@ -306,7 +327,7 @@ const DashboardPage = () => {
                         <X className="mr-2"/> Stop Scanning
                       </Button>
                     )}
-                    <div id={qrReaderId} className={cn("w-full max-w-sm mx-auto mt-4 rounded-lg", isScanning && "border-2 border-dashed border-primary/50 p-2")}></div>
+                    <div id={qrReaderId} className={cn("w-full max-w-sm mx-auto mt-4 rounded-lg", isScanning ? "border-2 border-dashed border-primary/50 p-2" : "p-2 h-0")}></div>
                   </div>
                 </TabsContent>
                 <TabsContent value="upload" className="pt-6">
