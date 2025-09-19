@@ -30,6 +30,11 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  devServer: {
+    allowedOrigins: [
+      "https://*.cloudworkstations.dev",
+    ],
+  }
 };
 
 export default nextConfig;
