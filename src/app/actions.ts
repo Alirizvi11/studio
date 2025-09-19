@@ -169,3 +169,115 @@ export async function lookupMedicine(
     };
   }
 }
+
+
+const organSchema = z.object({
+  name: z.string().min(1, "Donor name is required"),
+  organ: z.string().min(1, "Organ type is required"),
+  bloodGroup: z.string().min(1, "Blood group is required"),
+  location: z.string().min(1, "Location is required"),
+});
+
+type RegisterOrganState = {
+  message: string;
+  type: "success" | "error";
+  data?: {
+    cid: string;
+    donorId: string;
+    txHash: string;
+  };
+};
+
+export async function registerOrgan(
+  values: z.infer<typeof organSchema>
+): Promise<RegisterOrganState> {
+  const validatedFields = organSchema.safeParse(values);
+
+  if (!validatedFields.success) {
+    return {
+      message: validatedFields.error.errors[0].message,
+      type: "error",
+    };
+  }
+
+  try {
+    const response = await fetch('https://medledger.onrender.com/api/organ', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(validatedFields.data)
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: 'Registration failed' }));
+        throw new Error(errorData.error || `HTTP ${response.status}: Registration failed`);
+    }
+
+    const data = await response.json();
+    return {
+      message: "Organ registered successfully!",
+      type: "success",
+      data: data
+    };
+  } catch (error: any) {
+    return {
+      message: error.message || "An unexpected error occurred.",
+      type: "error",
+    };
+  }
+}
+
+
+const donorSchema = z.object({
+  name: z.string().min(1, "Donor name is required"),
+  age: z.string().min(1, "Age is required"),
+  bloodGroup: z.string().min(1, "Blood group is required"),
+  location: z.string().min(1, "Location is required"),
+});
+
+
+type RegisterDonorState = {
+  message: string;
+  type: "success" | "error";
+  data?: {
+    cid: string;
+    txHash: string;
+  };
+};
+
+export async function registerDonor(
+  values: z.infer<typeof donorSchema>
+): Promise<RegisterDonorState> {
+  const validatedFields = donorSchema.safeParse(values);
+
+  if (!validatedFields.success) {
+    return {
+      message: validatedFields.error.errors[0].message,
+      type: "error",
+    };
+  }
+
+  try {
+    const response = await fetch('https://medledger.onrender.com/api/donor', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(validatedFields.data)
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: 'Registration failed' }));
+        throw new Error(errorData.error || `HTTP ${response.status}: Registration failed`);
+    }
+
+    const data = await response.json();
+    return {
+      message: "Donor registered successfully!",
+      type: "success",
+      data: data
+    };
+  } catch (error: any) {
+    return {
+      message: error.message || "An unexpected error occurred.",
+      type: "error",
+    };
+  }
+}

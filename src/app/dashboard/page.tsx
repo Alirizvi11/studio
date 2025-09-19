@@ -21,6 +21,9 @@ import {
 } from "@/components/ui/dialog";
 import { RegisterMedicineForm } from '@/components/dashboard/register-medicine-form';
 import { MedicineLookupForm } from '@/components/dashboard/medicine-lookup-form';
+import { RegisterOrganForm } from '@/components/dashboard/register-organ-form';
+import { RegisterDonorForm } from '@/components/dashboard/register-donor-form';
+
 
 type VerificationStatus = 'idle' | 'scanning' | 'verifying' | 'verified' | 'error';
 
@@ -264,17 +267,27 @@ const DashboardPage = () => {
               </DialogContent>
             </Dialog>
             
-            <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
-              <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                  <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
-                    <Heart className="h-6 w-6 text-primary" />
-                  </div>
-                  <CardTitle>Register Organ</CardTitle>
-              </CardHeader>
-              <CardContent>
-                  <p className="text-muted-foreground">Coming soon...</p>
-              </CardContent>
-            </Card>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+                  <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                      <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                        <Heart className="h-6 w-6 text-primary" />
+                      </div>
+                      <CardTitle>Register Organ</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground">Add an organ for donation to the ledger.</p>
+                  </CardContent>
+                </Card>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[600px]">
+                <DialogHeader>
+                  <DialogTitle>Register New Organ</DialogTitle>
+                </DialogHeader>
+                <RegisterOrganForm />
+              </DialogContent>
+            </Dialog>
 
             <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
               <CardHeader className="flex flex-row items-center gap-4 space-y-0">
@@ -288,17 +301,28 @@ const DashboardPage = () => {
               </CardContent>
             </Card>
 
-            <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
-              <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                  <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
-                    <User className="h-6 w-6 text-primary" />
-                  </div>
-                  <CardTitle>Register Donor</CardTitle>
-              </CardHeader>
-              <CardContent>
-                  <p className="text-muted-foreground">Coming soon...</p>
-              </CardContent>
-            </Card>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+                  <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                      <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                        <User className="h-6 w-6 text-primary" />
+                      </div>
+                      <CardTitle>Register Donor</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                      <p className="text-muted-foreground">Register a new organ donor on the ledger.</p>
+                  </CardContent>
+                </Card>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[600px]">
+                <DialogHeader>
+                  <DialogTitle>Register New Donor</DialogTitle>
+                </DialogHeader>
+                <RegisterDonorForm />
+              </DialogContent>
+            </Dialog>
+
 
             <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
               <CardHeader className="flex flex-row items-center gap-4 space-y-0">
