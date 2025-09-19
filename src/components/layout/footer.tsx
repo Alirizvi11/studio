@@ -17,7 +17,7 @@ const Footer = () => {
             &copy; {year} MedLedger by Ali Rizvi. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
-            <a href="https://github.com/alirizvi" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <a href="https://github.com/Alirizvi11" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
               <Github className="h-6 w-6 text-muted-foreground transition-colors hover:text-primary" />
             </a>
             <a href="https://linkedin.com/in/arizvi" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
