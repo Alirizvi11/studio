@@ -1,3 +1,7 @@
+"use client";
+
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Card,
   CardContent,
@@ -10,9 +14,10 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
 import { Wallet, Mail, Lock } from 'lucide-react';
 import Link from 'next/link';
+import { useRoleStore } from '@/components/layout/header';
+import { useToast } from "@/hooks/use-toast";
 
 const GoogleIcon = () => (
     <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
@@ -25,6 +30,46 @@ const GoogleIcon = () => (
 )
 
 export default function LoginPage() {
+  const router = useRouter();
+  const { toast } = useToast();
+  const { setRole, connectWallet } = useRoleStore();
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
+
+  const handleAdminEmailLogin = () => {
+    if (adminEmail === 'alirizvi9936@gmail.com' && adminPassword === 'Myworld@4444') {
+      setRole('admin');
+      toast({ title: "Admin Login Successful", description: "Welcome back, Admin!" });
+      router.push('/dashboard');
+    } else {
+      toast({ variant: 'destructive', title: "Login Failed", description: "Invalid email or password." });
+    }
+  };
+  
+  const handleAdminWalletLogin = async () => {
+    await connectWallet();
+    const state = useRoleStore.getState();
+    if(state.role === 'admin') {
+        toast({ title: "Admin Wallet Connected", description: "Welcome back, Admin!" });
+        router.push('/dashboard');
+    } else {
+        toast({ variant: 'destructive', title: "Access Denied", description: "This wallet is not authorized for admin access." });
+    }
+  }
+
+  const handleUserGoogleLogin = () => {
+    setRole('user');
+    toast({ title: "Login Successful", description: "Redirecting to dashboard..." });
+    router.push('/dashboard');
+  };
+  
+  const handleUserWalletLogin = async () => {
+      await connectWallet();
+      setRole('user');
+      toast({ title: "Wallet Connected", description: "Redirecting to dashboard..." });
+      router.push('/dashboard');
+  }
+
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
       <Tabs defaultValue="user" className="w-full max-w-md">
@@ -43,12 +88,10 @@ export default function LoginPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Link href="/dashboard">
-                <Button variant="outline" className="w-full">
-                    <GoogleIcon />
-                    Sign in with Google
-                </Button>
-              </Link>
+              <Button variant="outline" className="w-full" onClick={handleUserGoogleLogin}>
+                  <GoogleIcon />
+                  Sign in with Google
+              </Button>
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t" />
@@ -59,12 +102,10 @@ export default function LoginPage() {
                   </span>
                 </div>
               </div>
-              <Link href="/dashboard">
-                <Button variant="secondary" className="w-full">
-                    <Wallet className="mr-2 h-4 w-4" />
-                    Connect Wallet
-                </Button>
-              </Link>
+              <Button variant="secondary" className="w-full" onClick={handleUserWalletLogin}>
+                  <Wallet className="mr-2 h-4 w-4" />
+                  Connect Wallet
+              </Button>
             </CardContent>
             <CardFooter>
                 <p className="px-8 text-center text-sm text-muted-foreground">
@@ -88,19 +129,31 @@ export default function LoginPage() {
                 <Label htmlFor="email">Email</Label>
                 <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"/>
-                    <Input id="email" type="email" placeholder="admin@medledger.io" className="pl-10"/>
+                    <Input 
+                      id="email" 
+                      type="email" 
+                      placeholder="admin@medledger.io" 
+                      className="pl-10"
+                      value={adminEmail}
+                      onChange={(e) => setAdminEmail(e.target.value)}
+                    />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
                 <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"/>
-                    <Input id="password" type="password" placeholder="••••••••" className="pl-10"/>
+                    <Input 
+                      id="password" 
+                      type="password" 
+                      placeholder="••••••••" 
+                      className="pl-10"
+                      value={adminPassword}
+                      onChange={(e) => setAdminPassword(e.target.value)}
+                    />
                 </div>
               </div>
-              <Link href="/dashboard">
-                <Button className="w-full">Sign In with Email</Button>
-              </Link>
+              <Button className="w-full" onClick={handleAdminEmailLogin}>Sign In with Email</Button>
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t" />
@@ -111,12 +164,10 @@ export default function LoginPage() {
                   </span>
                 </div>
               </div>
-              <Link href="/dashboard">
-                <Button variant="secondary" className="w-full">
-                    <Wallet className="mr-2 h-4 w-4" />
-                    Connect Admin Wallet
-                </Button>
-              </Link>
+              <Button variant="secondary" className="w-full" onClick={handleAdminWalletLogin}>
+                  <Wallet className="mr-2 h-4 w-4" />
+                  Connect Admin Wallet
+              </Button>
             </CardContent>
              <CardFooter>
                 <p className="text-center text-sm text-muted-foreground">

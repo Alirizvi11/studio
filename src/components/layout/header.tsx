@@ -2,14 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { create } from 'zustand';
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/ui/logo";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, User } from "lucide-react";
-import { create } from 'zustand';
 
 // In a real app, this would come from a secure backend
-const ADMIN_WALLET_ADDRESS = "0x1fecffb1b8e5099bbcc9364deafac988204c0f5a"; // Your provided admin wallet address
+const ADMIN_WALLET_ADDRESS = "0x1fecffb1b8e5099bbcc9364deafac988204c0f5a"; 
 
 type UserRole = "admin" | "user";
 
@@ -19,20 +19,28 @@ interface RoleState {
   setWalletAddress: (address: string | null) => void;
   setRole: (role: UserRole) => void;
   connectWallet: () => Promise<void>;
+  checkAdminStatus: (address: string) => void;
 }
 
-export const useRoleStore = create<RoleState>((set, get) => ({
+export const useRoleStore = create<RoleState>((set) => ({
     walletAddress: null,
     role: "user",
     setWalletAddress: (address) => set({ walletAddress: address }),
     setRole: (role) => set({ role }),
+    checkAdminStatus: (address) => {
+        if (address.toLowerCase() === ADMIN_WALLET_ADDRESS) {
+            set({ role: "admin" });
+        } else {
+            set({ role: "user" });
+        }
+    },
     connectWallet: async () => {
         if (window.ethereum) {
             try {
                 const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-                const address = accounts[0].toLowerCase();
+                const address = accounts[0];
                 set({ walletAddress: address });
-                if (address === ADMIN_WALLET_ADDRESS) {
+                if (address.toLowerCase() === ADMIN_WALLET_ADDRESS) {
                     set({ role: "admin" });
                 } else {
                     set({ role: "user" });
@@ -50,7 +58,7 @@ export const useRoleStore = create<RoleState>((set, get) => ({
 
 const Header = () => {
   const [scrolled, setScrolled] = React.useState(false);
-  const { walletAddress, connectWallet, setWalletAddress, setRole } = useRoleStore();
+  const { walletAddress, connectWallet, setWalletAddress, role, checkAdminStatus } = useRoleStore();
 
 
   React.useEffect(() => {
@@ -64,13 +72,9 @@ const Header = () => {
         try {
           const accounts = await window.ethereum.request({ method: 'eth_accounts' });
           if (accounts.length > 0) {
-            const address = accounts[0].toLowerCase();
+            const address = accounts[0];
             setWalletAddress(address);
-            if (address === ADMIN_WALLET_ADDRESS) {
-              setRole("admin");
-            } else {
-              setRole("user");
-            }
+            checkAdminStatus(address);
           }
         } catch (error) {
           console.error("Error checking for existing wallet connection", error);
@@ -81,16 +85,12 @@ const Header = () => {
 
     const handleAccountsChanged = (accounts: string[]) => {
       if (accounts.length > 0) {
-        const address = accounts[0].toLowerCase();
+        const address = accounts[0];
         setWalletAddress(address);
-        if (address === ADMIN_WALLET_ADDRESS) {
-          setRole("admin");
-        } else {
-          setRole("user");
-        }
+        checkAdminStatus(address);
       } else {
         setWalletAddress(null);
-        setRole("user");
+        useRoleStore.getState().setRole("user"); // Reset to user on disconnect
       }
     };
 
@@ -104,12 +104,12 @@ const Header = () => {
             window.ethereum.removeListener('accountsChanged', handleAccountsChanged);
         }
     }
-  }, [setWalletAddress, setRole]);
+  }, [setWalletAddress, checkAdminStatus]);
 
   const navItems = [
     { name: "Features", href: "#features" },
     { name: "Demo", href: "#demo" },
-    { name: "Admin", href: "/admin" },
+    { name: "Admin", href: "/admin", adminOnly: true },
     { name: "Mission", href: "#spiritual" },
     { name: "Contact", href: "#contact" },
   ];
@@ -128,15 +128,20 @@ const Header = () => {
           <span className="font-bold text-lg">MedLedger</span>
         </Link>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-          {navItems.map((item) => (
-            <Link
-              key={item.name}
-              href={item.href}
-              className="text-muted-foreground transition-colors hover:text-primary"
-            >
-              {item.name}
-            </Link>
-          ))}
+          {navItems.map((item) => {
+            if (item.adminOnly && role !== 'admin') {
+              return null;
+            }
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                className="text-muted-foreground transition-colors hover:text-primary"
+              >
+                {item.name}
+              </Link>
+            )
+           })}
         </nav>
         <div className="flex items-center gap-4">
            <Link href="/dashboard">
