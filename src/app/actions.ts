@@ -227,6 +227,57 @@ export async function registerOrgan(
 }
 
 
+const organLookupSchema = z.object({
+  donorId: z.string().min(1, "Donor ID is required"),
+});
+
+type OrganLookupState = {
+    message: string;
+    type: "success" | "error";
+    data?: any;
+};
+
+export async function lookupOrgan(
+  values: z.infer<typeof organLookupSchema>
+): Promise<OrganLookupState> {
+  const validatedFields = organLookupSchema.safeParse(values);
+
+  if (!validatedFields.success) {
+    const firstError = validatedFields.error.errors[0];
+    return {
+      message: `${firstError.path[0]}: ${firstError.message}`,
+      type: "error",
+    };
+  }
+    
+  const { donorId } = validatedFields.data;
+  const url = `https://medledger.onrender.com/api/organ/${donorId}`;
+
+  try {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: 'Search failed' }));
+        throw new Error(errorData.error || `HTTP ${response.status}: Organ not found`);
+    }
+
+    const data = await response.json();
+    
+    return {
+      message: "Organ found successfully!",
+      type: "success",
+      data: data,
+    };
+  } catch (error: any) {
+    console.error("Organ Lookup Error:", error);
+    return {
+      message: error.message || "An unexpected error occurred during lookup.",
+      type: "error",
+    };
+  }
+}
+
+
 const donorSchema = z.object({
   name: z.string().min(1, "Donor name is required"),
   age: z.string().min(1, "Age is required"),
