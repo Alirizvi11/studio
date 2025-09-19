@@ -13,7 +13,7 @@ const HeroSection = () => {
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-br from-white to-neutral-400">
             MedLedger
           </h1>
-          <p className="max-w-[700px] text-lg md:text-xl text-primary-foreground font-medium">
+          <p className="max-w-[700px] text-lg md:text-xl text-muted-foreground font-medium">
             Secure, Verifiable, and Instant Patient Record Verification on the Blockchain.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
