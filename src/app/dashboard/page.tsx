@@ -210,13 +210,13 @@ const DashboardPage = () => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    // We create a new instance for file scanning as the library recommends.
-    const fileScanner = new Html5Qrcode(qrReaderId, { verbose: false });
+    // We create a new instance for file scanning. It does not need a DOM element.
+    const fileScanner = new Html5Qrcode(/* verbose= */ false);
     
     setVerificationResult(null); // Clear previous results
 
     try {
-        const decodedText = await fileScanner.scanFile(file, false);
+        const decodedText = await fileScanner.scanFile(file, /* showImage= */ false);
         onScanSuccess(decodedText);
     } catch (err) {
         toast({ variant: 'destructive', title: "Scan Failed", description: "Could not find a QR code in the uploaded image." });
