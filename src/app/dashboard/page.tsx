@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { useToast } from "@/hooks/use-toast";
-import Header, { useUserRole } from '@/components/layout/header';
+import Header, { useRoleStore } from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -103,7 +103,7 @@ const VerificationResultDisplay = ({ result }: { result: VerificationResult | nu
 
 const DashboardPage = () => {
   const { toast } = useToast();
-  const { role } = useUserRole();
+  const role = useRoleStore((state) => state.role);
   const [cid, setCid] = useState('');
   const [verificationResult, setVerificationResult] = useState<VerificationResult | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -438,5 +438,3 @@ const DashboardPage = () => {
 };
 
 export default DashboardPage;
-
-    

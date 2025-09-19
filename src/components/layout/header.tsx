@@ -6,17 +6,59 @@ import { cn } from "@/lib/utils";
 import { Logo } from "@/components/ui/logo";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, User } from "lucide-react";
+import { create } from 'zustand';
 
 // In a real app, this would come from a secure backend
-const ADMIN_WALLET_ADDRESS = "0xYourAdminWalletAddressHere".toLowerCase(); // Replace with a real admin wallet address for testing
+const ADMIN_WALLET_ADDRESS = "0x1fecffb1b8e5099bbcc9364deafac988204c0f5a"; // Your provided admin wallet address
 
 type UserRole = "admin" | "user";
 
-export const useUserRole = () => {
-  const [walletAddress, setWalletAddress] = React.useState<string | null>(null);
-  const [role, setRole] = React.useState<UserRole>("user");
+interface RoleState {
+  walletAddress: string | null;
+  role: UserRole;
+  setWalletAddress: (address: string | null) => void;
+  setRole: (role: UserRole) => void;
+  connectWallet: () => Promise<void>;
+}
+
+export const useRoleStore = create<RoleState>((set, get) => ({
+    walletAddress: null,
+    role: "user",
+    setWalletAddress: (address) => set({ walletAddress: address }),
+    setRole: (role) => set({ role }),
+    connectWallet: async () => {
+        if (window.ethereum) {
+            try {
+                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                const address = accounts[0].toLowerCase();
+                set({ walletAddress: address });
+                if (address === ADMIN_WALLET_ADDRESS) {
+                    set({ role: "admin" });
+                } else {
+                    set({ role: "user" });
+                }
+            } catch (error) {
+                console.error("Error connecting to MetaMask", error);
+                alert("Failed to connect wallet.");
+            }
+        } else {
+            alert("MetaMask is not installed. Please install it to use this feature.");
+        }
+    }
+}));
+
+
+const Header = () => {
+  const [scrolled, setScrolled] = React.useState(false);
+  const { walletAddress, connectWallet, setWalletAddress, setRole } = useRoleStore();
+
 
   React.useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 10);
+    };
+    window.addEventListener("scroll", handleScroll);
+
     const checkWallet = async () => {
       if (window.ethereum) {
         try {
@@ -55,51 +97,14 @@ export const useUserRole = () => {
     if (window.ethereum) {
       window.ethereum.on('accountsChanged', handleAccountsChanged);
     }
-    
+
     return () => {
-       if (window.ethereum) {
-        window.ethereum.removeListener('accountsChanged', handleAccountsChanged);
-      }
-    }
-
-  }, []);
-
-  const connectWallet = async () => {
-    if (window.ethereum) {
-      try {
-        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-        const address = accounts[0].toLowerCase();
-        setWalletAddress(address);
-        if (address === ADMIN_WALLET_ADDRESS) {
-          setRole("admin");
-        } else {
-          setRole("user");
+        window.removeEventListener("scroll", handleScroll);
+        if (window.ethereum) {
+            window.ethereum.removeListener('accountsChanged', handleAccountsChanged);
         }
-      } catch (error) {
-        console.error("Error connecting to MetaMask", error);
-        alert("Failed to connect wallet.");
-      }
-    } else {
-      alert("MetaMask is not installed. Please install it to use this feature.");
     }
-  };
-
-  return { walletAddress, role, connectWallet };
-};
-
-
-const Header = () => {
-  const [scrolled, setScrolled] = React.useState(false);
-  const { walletAddress, connectWallet } = useUserRole();
-
-
-  React.useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [setWalletAddress, setRole]);
 
   const navItems = [
     { name: "Features", href: "#features" },
