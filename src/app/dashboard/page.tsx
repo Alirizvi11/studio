@@ -125,6 +125,22 @@ const DashboardPage = () => {
       router.push('/login');
     }
   }, [router]);
+
+  const getHtml5QrCodeInstance = () => {
+    if (!html5QrCodeRef.current) {
+        // Check if the element exists before creating the instance
+        if (document.getElementById(qrReaderId)) {
+            html5QrCodeRef.current = new Html5Qrcode(qrReaderId, { verbose: false });
+        } else {
+            // For file scanning, we might not have the element yet.
+            // Create a dummy div to initialize, or use a new method if library allows
+            // In this case, we rely on the camera scan tab being rendered first or being default.
+            // A better fix is to initialize only when needed.
+            html5QrCodeRef.current = new Html5Qrcode(document.createElement('div').id, { verbose: false });
+        }
+    }
+    return html5QrCodeRef.current;
+  }
   
   // Cleanup camera on component unmount
   useEffect(() => {
@@ -213,9 +229,8 @@ const DashboardPage = () => {
     setVerificationResult(null); // Clear previous results
 
     try {
-        // Correct initialization for file scanning - it does not need a DOM element.
-        const fileScanner = new Html5Qrcode({ verbose: true });
-        const decodedText = await fileScanner.scanFile(file, /* showImage= */ false);
+        const fileScanner = new Html5Qrcode({ verbose: false });
+        const decodedText = await fileScanner.scanFile(file, false);
         onScanSuccess(decodedText);
     } catch (err) {
         toast({ variant: 'destructive', title: "Scan Failed", description: "Could not find a QR code in the uploaded image." });
@@ -231,8 +246,8 @@ const DashboardPage = () => {
       <div className="absolute inset-0 -z-10 h-full w-full bg-background">
           <div className="twinkling-stars"></div>
       </div>
+      <Header />
        <main className="container mx-auto px-4 md:px-6 py-24 sm:py-32 bg-transparent">
-       <Header />
         <div className="max-w-5xl mx-auto">
           <div className="text-center space-y-4 mb-16">
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
@@ -447,7 +462,7 @@ const DashboardPage = () => {
                           <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
                             <UserCheck className="h-6 w-6 text-primary" />
                           </div>
-                          <CardTitle>Donor Lookup</CardTitle>
+                          <CardTitle>Donor Lookup</CardTitle>                      
                       </CardHeader>
                       <CardContent>
                           <p className="text-muted-foreground">Look up a donor's record on the ledger.</p>
