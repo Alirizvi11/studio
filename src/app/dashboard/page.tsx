@@ -128,16 +128,13 @@ const DashboardPage = () => {
 
   const getHtml5QrCodeInstance = () => {
     if (!html5QrCodeRef.current) {
-        // Check if the element exists before creating the instance
-        if (document.getElementById(qrReaderId)) {
-            html5QrCodeRef.current = new Html5Qrcode(qrReaderId, { verbose: false });
-        } else {
-            // For file scanning, we might not have the element yet.
-            // Create a dummy div to initialize, or use a new method if library allows
-            // In this case, we rely on the camera scan tab being rendered first or being default.
-            // A better fix is to initialize only when needed.
-            html5QrCodeRef.current = new Html5Qrcode(document.createElement('div').id, { verbose: false });
-        }
+        // A dummy div is created to initialize the scanner instance
+        // This is safe to do because it's not visible and doesn't interfere with the DOM
+        let dummyDiv = document.createElement('div');
+        dummyDiv.id = 'html5-qrcode-dummy-element';
+        dummyDiv.style.display = 'none';
+        document.body.appendChild(dummyDiv);
+        html5QrCodeRef.current = new Html5Qrcode('html5-qrcode-dummy-element', { verbose: false });
     }
     return html5QrCodeRef.current;
   }
@@ -147,6 +144,10 @@ const DashboardPage = () => {
     return () => {
       if (html5QrCodeRef.current?.isScanning) {
         html5QrCodeRef.current.stop().catch(err => console.error("Failed to stop QR scanner on unmount.", err));
+      }
+      const dummyElement = document.getElementById('html5-qrcode-dummy-element');
+      if (dummyElement) {
+        dummyElement.remove();
       }
     };
   }, []);
@@ -191,16 +192,16 @@ const DashboardPage = () => {
   };
   
   const startCameraScan = () => {
-    if (!html5QrCodeRef.current) {
-        html5QrCodeRef.current = new Html5Qrcode(qrReaderId, {
-            verbose: false,
-        });
-    }
+    // We need a visible element for the camera scan
+    if (!document.getElementById(qrReaderId)) return;
+
+    const html5QrCode = new Html5Qrcode(qrReaderId, { verbose: false });
+    html5QrCodeRef.current = html5QrCode;
 
     setVerificationResult(null); // Clear previous results
     setIsScanning(true);
 
-    html5QrCodeRef.current.start(
+    html5QrCode.start(
         { facingMode: "environment" },
         { fps: 10, qrbox: { width: 250, height: 250 } },
         onScanSuccess,
@@ -229,7 +230,7 @@ const DashboardPage = () => {
     setVerificationResult(null); // Clear previous results
 
     try {
-        const fileScanner = new Html5Qrcode({ verbose: false });
+        const fileScanner = getHtml5QrCodeInstance();
         const decodedText = await fileScanner.scanFile(file, false);
         onScanSuccess(decodedText);
     } catch (err) {
