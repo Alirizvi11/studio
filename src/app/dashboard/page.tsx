@@ -20,6 +20,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { RegisterMedicineForm } from '@/components/dashboard/register-medicine-form';
+import { MedicineLookupForm } from '@/components/dashboard/medicine-lookup-form';
 
 type VerificationStatus = 'idle' | 'scanning' | 'verifying' | 'verified' | 'error';
 
@@ -241,17 +242,27 @@ const DashboardPage = () => {
               </DialogContent>
             </Dialog>
 
-            <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
-              <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                  <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
-                    <Search className="h-6 w-6 text-primary" />
-                  </div>
-                  <CardTitle>Medicine Lookup</CardTitle>
-              </CardHeader>
-              <CardContent>
-                  <p className="text-muted-foreground">Coming soon...</p>
-              </CardContent>
-            </Card>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+                  <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                      <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                        <Search className="h-6 w-6 text-primary" />
+                      </div>
+                      <CardTitle>Medicine Lookup</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                      <p className="text-muted-foreground">Find a medicine on the ledger by batch or CID.</p>
+                  </CardContent>
+                </Card>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[600px]">
+                <DialogHeader>
+                  <DialogTitle>Medicine Lookup</DialogTitle>
+                </DialogHeader>
+                <MedicineLookupForm />
+              </DialogContent>
+            </Dialog>
             
             <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
               <CardHeader className="flex flex-row items-center gap-4 space-y-0">

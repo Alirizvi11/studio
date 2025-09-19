@@ -108,3 +108,64 @@ export async function registerMedicine(
     };
   }
 }
+
+
+const medicineLookupSchema = z.object({
+  query: z.string().min(1, "Search query is required"),
+});
+
+type MedicineLookupState = {
+    message: string;
+    type: "success" | "error";
+    data?: any;
+};
+
+export async function lookupMedicine(
+  values: z.infer<typeof medicineLookupSchema>
+): Promise<MedicineLookupState> {
+  const validatedFields = medicineLookupSchema.safeParse(values);
+
+  if (!validatedFields.success) {
+    const firstError = validatedFields.error.errors[0];
+    return {
+      message: `${firstError.path[0]}: ${firstError.message}`,
+      type: "error",
+    };
+  }
+    
+  const { query } = validatedFields.data;
+  const isCid = query.startsWith('baf') || query.startsWith('Qm');
+  const url = isCid
+    ? `https://medledger.onrender.com/api/medicine/cid/${query}`
+    : `https://medledger.onrender.com/api/medicine/batch/${query}`;
+
+  try {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: 'Search failed' }));
+        throw new Error(errorData.error || `HTTP ${response.status}: Medicine not found`);
+    }
+
+    const data = await response.json();
+    let finalData = data;
+
+    if (!isCid) {
+       finalData = { ...data.ipfsData, cid: data.cid };
+    } else {
+       finalData = { ...data, cid: query };
+    }
+    
+    return {
+      message: "Medicine found successfully!",
+      type: "success",
+      data: finalData,
+    };
+  } catch (error: any) {
+    console.error("Medicine Lookup Error:", error);
+    return {
+      message: error.message || "An unexpected error occurred during lookup.",
+      type: "error",
+    };
+  }
+}
