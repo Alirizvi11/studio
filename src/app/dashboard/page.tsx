@@ -192,12 +192,12 @@ const DashboardPage = () => {
   }
 
   return (
-    <>
+    <div className="relative min-h-screen">
       <Header />
-       <main className="container mx-auto px-4 md:px-6 py-24 sm:py-32 relative">
-         <div className="absolute inset-0 -z-10 h-full w-full bg-background">
-            <div className="twinkling-stars"></div>
-        </div>
+      <div className="absolute inset-0 -z-10 h-full w-full bg-background">
+          <div className="twinkling-stars"></div>
+      </div>
+       <main className="container mx-auto px-4 md:px-6 py-24 sm:py-32">
         <div className="max-w-5xl mx-auto">
           <div className="text-center space-y-4 mb-16">
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
@@ -447,7 +447,7 @@ const DashboardPage = () => {
         </div>
       </main>
       <Footer />
-    </>
+    </div>
   );
 };
 
