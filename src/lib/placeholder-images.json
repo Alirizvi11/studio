@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "medledger",
+      "description": "A screenshot of the MedLedger2 application dashboard.",
+      "imageUrl": "https://picsum.photos/seed/medledger/600/400",
+      "imageHint": "medical blockchain"
+    },
+    {
+      "id": "forzentix",
+      "description": "A visual representing the Forzentix decentralized finance platform.",
+      "imageUrl": "https://picsum.photos/seed/forzentix/600/400",
+      "imageHint": "decentralized finance"
+    }
+  ]
 }
