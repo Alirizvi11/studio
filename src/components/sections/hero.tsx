@@ -37,7 +37,7 @@ const HeroSection = () => {
                         <Link href="/login">
                         <Button size="lg">
                             <ShieldCheck className="mr-2 h-5 w-5"/>
-                            Launch Verification Demo
+                            Launch Verification
                         </Button>
                         </Link>
                         <a href="#features">

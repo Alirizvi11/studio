@@ -40,12 +40,12 @@ export default function Home() {
               Experience the Future of Healthcare
             </h2>
             <p className="max-w-2xl mx-auto text-lg text-muted-foreground mb-8">
-              Launch the demo to see how MedLedger uses blockchain to provide secure, verifiable, and instant access to patient records.
+              Launch the app to see how MedLedger uses blockchain to provide secure, verifiable, and instant access to patient records.
             </p>
             <Link href="/login">
               <Button size="lg">
                 <ShieldCheck className="mr-2 h-5 w-5"/>
-                Launch Verification Demo
+                Launch Verification
               </Button>
             </Link>
           </div>
