@@ -5,9 +5,11 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/ui/logo";
 import { Button } from "@/components/ui/button";
+import { ShieldCheck, User } from "lucide-react";
 
 const Header = () => {
   const [scrolled, setScrolled] = React.useState(false);
+  const [walletAddress, setWalletAddress] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -17,11 +19,25 @@ const Header = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const connectWallet = async () => {
+    if (window.ethereum) {
+      try {
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        setWalletAddress(accounts[0]);
+      } catch (error) {
+        console.error("Error connecting to MetaMask", error);
+      }
+    } else {
+      alert("MetaMask is not installed. Please install it to use this feature.");
+    }
+  };
+
+
   const navItems = [
-    { name: "About", href: "#about" },
-    { name: "Skills", href: "#skills" },
-    { name: "Projects", href: "#projects" },
-    { name: "Contact", href: "#contact" },
+    { name: "Features", href: "#features" },
+    { name: "Demo", href: "#demo" },
+    { name: "Admin", href: "/admin" },
+    { name: "Mission", href: "#spiritual" },
   ];
 
   return (
@@ -34,8 +50,8 @@ const Header = () => {
     >
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2 font-bold text-lg">
-          <Logo className="h-8 w-8" />
-          <span className="text-primary-foreground">RizviVerse</span>
+          <Logo className="h-8 w-8 text-primary" />
+          <span className="text-primary-foreground">MedLedger</span>
         </Link>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
           {navItems.map((item) => (
@@ -49,13 +65,30 @@ const Header = () => {
           ))}
         </nav>
         <div className="flex items-center gap-4">
-           <a href="#contact">
-            <Button>Get in Touch</Button>
-          </a>
+           <Link href="/dashboard">
+            <Button>
+              <ShieldCheck className="mr-2 h-4 w-4" />
+              Dashboard
+            </Button>
+          </Link>
+          {walletAddress ? (
+             <div className="flex items-center gap-2 text-sm text-muted-foreground bg-card px-3 py-1.5 rounded-md border">
+                <User className="h-4 w-4 text-primary" />
+                <span>{`${walletAddress.substring(0, 6)}...${walletAddress.substring(walletAddress.length - 4)}`}</span>
+             </div>
+          ) : (
+            <Button variant="outline" onClick={connectWallet}>Connect Wallet</Button>
+          )}
         </div>
       </div>
     </header>
   );
 };
+
+declare global {
+  interface Window {
+    ethereum?: any;
+  }
+}
 
 export default Header;

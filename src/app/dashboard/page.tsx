@@ -1,0 +1,227 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from 'react';
+import { Html5QrcodeScanner } from 'html5-qrcode';
+import { useToast } from "@/hooks/use-toast";
+import Header from '@/components/layout/header';
+import Footer from '@/components/layout/footer';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { QrCode, Search, FileCheck, ShieldAlert, Loader, X, Server, Database } from 'lucide-react';
+import { Progress } from "@/components/ui/progress";
+
+type VerificationStatus = 'idle' | 'scanning' | 'verifying' | 'verified' | 'error';
+
+const CidVerificationResult = ({ cid, status }: { cid: string; status: VerificationStatus }) => {
+  if (status === 'idle' || status === 'scanning') return null;
+
+  const getStatusContent = () => {
+    switch (status) {
+      case 'verifying':
+        return (
+          <>
+            <Loader className="h-8 w-8 text-primary animate-spin" />
+            <AlertTitle className="text-xl">Verifying CID...</AlertTitle>
+            <AlertDescription>
+              Checking the integrity and authenticity of the record on the blockchain.
+            </AlertDescription>
+            <Progress value={50} className="w-full mt-4" />
+          </>
+        );
+      case 'verified':
+        return (
+          <>
+            <FileCheck className="h-8 w-8 text-green-500" />
+            <AlertTitle className="text-xl">Record Verified!</AlertTitle>
+            <AlertDescription>
+              The patient record with CID <span className="font-mono bg-muted px-1.5 py-0.5 rounded">{cid}</span> is authentic and stored securely on IPFS.
+            </AlertDescription>
+          </>
+        );
+      case 'error':
+        return (
+          <>
+            <ShieldAlert className="h-8 w-8 text-destructive" />
+            <AlertTitle className="text-xl">Verification Failed!</AlertTitle>
+            <AlertDescription>
+              The record with CID <span className="font-mono bg-muted px-1.5 py-0.5 rounded">{cid}</span> could not be verified. It may be tampered with or does not exist on the ledger.
+            </AlertDescription>
+          </>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <Alert variant={status === 'error' ? 'destructive' : 'default'} className="mt-8 text-center flex flex-col items-center p-6">
+      {getStatusContent()}
+    </Alert>
+  );
+};
+
+
+const DashboardPage = () => {
+  const { toast } = useToast();
+  const [cid, setCid] = useState('');
+  const [verificationStatus, setVerificationStatus] = useState<VerificationStatus>('idle');
+  const [isScanning, setIsScanning] = useState(false);
+  const scannerRef = useRef<Html5QrcodeScanner | null>(null);
+
+  useEffect(() => {
+    if (isScanning) {
+      scannerRef.current = new Html5QrcodeScanner(
+        'qr-reader',
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        false
+      );
+      scannerRef.current.render(onScanSuccess, onScanFailure);
+    } else {
+      if (scannerRef.current) {
+        scannerRef.current.clear().catch(error => {
+          console.error("Failed to clear html5-qrcode-scanner.", error);
+        });
+      }
+    }
+
+    return () => {
+       if (scannerRef.current) {
+        scannerRef.current.clear().catch(error => {
+          console.error("Failed to clear html5-qrcode-scanner on unmount.", error);
+        });
+      }
+    };
+  }, [isScanning]);
+
+  const onScanSuccess = (decodedText: string) => {
+    toast({ title: "QR Code Scanned!", description: `Found CID: ${decodedText}` });
+    setCid(decodedText);
+    setIsScanning(false);
+    handleVerify(decodedText);
+  };
+
+  const onScanFailure = (error: any) => {
+    // console.warn(`Code scan error = ${error}`);
+  };
+
+  const handleVerify = async (value: string) => {
+    if (!value) {
+      toast({ variant: 'destructive', title: "CID is empty", description: "Please enter a CID or scan a QR code." });
+      return;
+    }
+    setVerificationStatus('verifying');
+    
+    // Simulate a network call to a smart contract
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    // Simulate success or failure
+    const isSuccess = Math.random() > 0.2; // 80% success rate for demo
+    if (isSuccess) {
+      setVerificationStatus('verified');
+      toast({ title: "Verification Successful", description: "Patient record is authentic." });
+    } else {
+      setVerificationStatus('error');
+      toast({ variant: 'destructive', title: "Verification Failed", description: "Record could not be authenticated." });
+    }
+  };
+
+  return (
+    <>
+      <Header />
+      <main className="container mx-auto px-4 md:px-6 py-24 sm:py-32">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center space-y-4 mb-16">
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
+              Patient Record Verification
+            </h1>
+            <p className="text-lg text-muted-foreground">
+              Scan a patient's QR code or manually enter the Content Identifier (CID) to verify the authenticity of their record from IPFS and the blockchain.
+            </p>
+          </div>
+
+          <Card className="bg-card/50 backdrop-blur-lg border-primary/20 shadow-xl">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Search />
+                Verify Record
+              </CardTitle>
+              <CardDescription>
+                Choose your method of verification.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid md:grid-cols-2 gap-8 items-start">
+                
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Manual CID Entry</h3>
+                  <div className="flex gap-2">
+                    <Input
+                      type="text"
+                      placeholder="Enter patient record CID..."
+                      value={cid}
+                      onChange={(e) => setCid(e.target.value)}
+                      className="text-base"
+                    />
+                    <Button onClick={() => handleVerify(cid)} disabled={verificationStatus === 'verifying'}>
+                      {verificationStatus === 'verifying' ? <Loader className="animate-spin" /> : 'Verify'}
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Scan QR Code</h3>
+                  <Button onClick={() => setIsScanning(!isScanning)} variant="outline" className="w-full">
+                    {isScanning ? <><X className="mr-2"/> Stop Scanning</> : <><QrCode className="mr-2"/> Start QR Scanner</>}
+                  </Button>
+                </div>
+              </div>
+
+              {isScanning && (
+                <div id="qr-reader" className="w-full max-w-sm mx-auto mt-8 border-2 border-dashed border-primary/50 rounded-lg p-2"></div>
+              )}
+
+              <CidVerificationResult cid={cid} status={verificationStatus} />
+
+            </CardContent>
+          </Card>
+
+            <div className="mt-16 text-center">
+                <h3 className="text-2xl font-bold mb-4">How it Works</h3>
+                <div className="grid md:grid-cols-3 gap-8 text-left">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-3"><QrCode className="text-primary"/> 1. Scan</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-muted-foreground">The process starts by scanning a QR code, which contains a unique Content Identifier (CID) for a patient's medical record.</p>
+                        </CardContent>
+                    </Card>
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-3"><Server className="text-primary"/> 2. Fetch</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-muted-foreground">The CID is used to retrieve the encrypted patient data from the InterPlanetary File System (IPFS), a decentralized storage network.</p>
+                        </CardContent>
+                    </Card>
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-3"><Database className="text-primary"/> 3. Verify</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-muted-foreground">The hash of the fetched data is then verified against the record stored on the blockchain via a smart contract, ensuring data integrity.</p>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+};
+
+export default DashboardPage;

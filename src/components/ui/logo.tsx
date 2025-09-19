@@ -11,20 +11,9 @@ const Logo = React.forwardRef<SVGSVGElement, React.SVGProps<SVGSVGElement>>(
       className={cn("h-6 w-6 text-primary", className)}
       {...props}
     >
-      <path
-        d="M6.5 17.5L12 7L17.5 17.5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M9.5 14.5H14.5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+        <path d="M7.5 19.5c.83.83 2.17.83 3 0l9-9c.83-.83.83-2.17 0-3l-9-9c-.83-.83-2.17-.83-3 0l-3 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M12 12l-3 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M4.5 4.5l9 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
   )
 );
