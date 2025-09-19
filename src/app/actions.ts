@@ -332,3 +332,54 @@ export async function registerDonor(
     };
   }
 }
+
+
+const donorLookupSchema = z.object({
+  donorId: z.string().min(1, "Donor ID is required"),
+});
+
+type DonorLookupState = {
+    message: string;
+    type: "success" | "error";
+    data?: any;
+};
+
+export async function lookupDonor(
+  values: z.infer<typeof donorLookupSchema>
+): Promise<DonorLookupState> {
+  const validatedFields = donorLookupSchema.safeParse(values);
+
+  if (!validatedFields.success) {
+    const firstError = validatedFields.error.errors[0];
+    return {
+      message: `${firstError.path[0]}: ${firstError.message}`,
+      type: "error",
+    };
+  }
+    
+  const { donorId } = validatedFields.data;
+  const url = `https://medledger.onrender.com/api/donor/${donorId}`;
+
+  try {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: 'Search failed' }));
+        throw new Error(errorData.error || `HTTP ${response.status}: Donor not found`);
+    }
+
+    const data = await response.json();
+    
+    return {
+      message: "Donor found successfully!",
+      type: "success",
+      data: data,
+    };
+  } catch (error: any) {
+    console.error("Donor Lookup Error:", error);
+    return {
+      message: error.message || "An unexpected error occurred during lookup.",
+      type: "error",
+    };
+  }
+}

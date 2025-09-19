@@ -24,6 +24,7 @@ import { MedicineLookupForm } from '@/components/dashboard/medicine-lookup-form'
 import { RegisterOrganForm } from '@/components/dashboard/register-organ-form';
 import { RegisterDonorForm } from '@/components/dashboard/register-donor-form';
 import { OrganLookupForm } from '@/components/dashboard/organ-lookup-form';
+import { DonorLookupForm } from '@/components/dashboard/donor-lookup-form';
 
 
 type VerificationStatus = 'idle' | 'scanning' | 'verifying' | 'verified' | 'error';
@@ -334,18 +335,27 @@ const DashboardPage = () => {
               </DialogContent>
             </Dialog>
 
-
-            <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
-              <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                  <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
-                    <UserCheck className="h-6 w-6 text-primary" />
-                  </div>
-                  <CardTitle>Donor Lookup</CardTitle>
-              </CardHeader>
-              <CardContent>
-                  <p className="text-muted-foreground">Coming soon...</p>
-              </CardContent>
-            </Card>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+                  <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                      <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                        <UserCheck className="h-6 w-6 text-primary" />
+                      </div>
+                      <CardTitle>Donor Lookup</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                      <p className="text-muted-foreground">Look up a donor's record on the ledger.</p>
+                  </CardContent>
+                </Card>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[600px]">
+                <DialogHeader>
+                  <DialogTitle>Donor Lookup</DialogTitle>
+                </DialogHeader>
+                <DonorLookupForm />
+              </DialogContent>
+            </Dialog>
 
           </div>
 
