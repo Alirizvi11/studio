@@ -210,16 +210,13 @@ const DashboardPage = () => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    if (!html5QrCodeRef.current) {
-        html5QrCodeRef.current = new Html5Qrcode(qrReaderId, {
-            verbose: false,
-        });
-    }
+    // We create a new instance for file scanning as the library recommends.
+    const fileScanner = new Html5Qrcode(qrReaderId, { verbose: false });
     
     setVerificationResult(null); // Clear previous results
 
     try {
-        const decodedText = await html5QrCodeRef.current.scanFile(file, false);
+        const decodedText = await fileScanner.scanFile(file, false);
         onScanSuccess(decodedText);
     } catch (err) {
         toast({ variant: 'destructive', title: "Scan Failed", description: "Could not find a QR code in the uploaded image." });
