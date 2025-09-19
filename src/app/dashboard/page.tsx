@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Html5QrcodeScanner } from 'html5-qrcode';
+import { Html5Qrcode } from 'html5-qrcode';
 import { useToast } from "@/hooks/use-toast";
 import Header, { useRoleStore } from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { QrCode, Search, FileCheck, ShieldAlert, Loader, X, Server, Database, Keyboard, Plus, Heart, User, Pill, Stethoscope, UserCheck, ShieldCheck } from 'lucide-react';
+import { QrCode, Search, FileCheck, ShieldAlert, Loader, X, Server, Database, Keyboard, Plus, Heart, User, Pill, Stethoscope, UserCheck, ShieldCheck, Camera, Upload } from 'lucide-react';
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -110,8 +110,12 @@ const DashboardPage = () => {
   const [cid, setCid] = useState('');
   const [verificationResult, setVerificationResult] = useState<VerificationResult | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
+  
   const [isScanning, setIsScanning] = useState(false);
-  const scannerRef = useRef<Html5QrcodeScanner | null>(null);
+  const html5QrCodeRef = useRef<Html5Qrcode | null>(null);
+  const qrReaderId = "qr-camera-reader";
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     // Redirect to login if not authenticated
@@ -120,31 +124,15 @@ const DashboardPage = () => {
       router.push('/login');
     }
   }, [router]);
-
+  
+  // Cleanup camera on component unmount
   useEffect(() => {
-    if (isScanning) {
-      scannerRef.current = new Html5QrcodeScanner(
-        'qr-reader',
-        { fps: 10, qrbox: { width: 250, height: 250 } },
-        false
-      );
-      scannerRef.current.render(onScanSuccess, onScanFailure);
-    } else {
-      if (scannerRef.current?.getState() === 2) { // 2 is SCANNING STATE
-        scannerRef.current.clear().catch(error => {
-          console.error("Failed to clear html5-qrcode-scanner.", error);
-        });
-      }
-    }
-
     return () => {
-      if (scannerRef.current?.getState() === 2) {
-        scannerRef.current.clear().catch(error => {
-          console.error("Failed to clear html5-qrcode-scanner on unmount.", error);
-        });
+      if (html5QrCodeRef.current?.isScanning) {
+        html5QrCodeRef.current.stop().catch(err => console.error("Failed to stop QR scanner on unmount.", err));
       }
     };
-  }, [isScanning]);
+  }, []);
 
   const onScanSuccess = (decodedText: string) => {
     let extractedCid = decodedText;
@@ -159,12 +147,10 @@ const DashboardPage = () => {
 
     toast({ title: "QR Code Scanned!", description: `Found CID: ${extractedCid}` });
     setCid(extractedCid);
-    setIsScanning(false);
+    if (isScanning) {
+      stopCameraScan();
+    }
     handleVerify(extractedCid);
-  };
-
-  const onScanFailure = (error: any) => {
-    // console.warn(`Code scan error = ${error}`);
   };
 
   const handleVerify = async (value: string) => {
@@ -187,9 +173,59 @@ const DashboardPage = () => {
     setIsVerifying(false);
   };
   
-  const stopScanning = () => {
-    setIsScanning(false);
+  const startCameraScan = () => {
+    if (!html5QrCodeRef.current) {
+        html5QrCodeRef.current = new Html5Qrcode(qrReaderId, {
+            verbose: false,
+        });
+    }
+
+    setVerificationResult(null); // Clear previous results
+    setIsScanning(true);
+
+    html5QrCodeRef.current.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        onScanSuccess,
+        (errorMessage) => { /* console.log(errorMessage) */ }
+    ).catch(err => {
+        toast({ variant: 'destructive', title: "Camera Error", description: "Could not start camera. Please check permissions." });
+        console.error("Camera start error:", err);
+        setIsScanning(false);
+    });
   }
+
+  const stopCameraScan = () => {
+    if (html5QrCodeRef.current?.isScanning) {
+      html5QrCodeRef.current.stop()
+        .then(() => setIsScanning(false))
+        .catch(err => console.error("Failed to stop QR scanner.", err));
+    } else {
+      setIsScanning(false);
+    }
+  }
+  
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!html5QrCodeRef.current) {
+        html5QrCodeRef.current = new Html5Qrcode(qrReaderId, {
+            verbose: false,
+        });
+    }
+
+    try {
+        const decodedText = await html5QrCodeRef.current.scanFile(file, false);
+        onScanSuccess(decodedText);
+    } catch (err) {
+        toast({ variant: 'destructive', title: "Scan Failed", description: "Could not find a QR code in the uploaded image." });
+        console.error("File scan error:", err);
+    }
+    // Reset file input
+    event.target.value = '';
+  }
+
 
   return (
     <div className="relative min-h-screen">
@@ -215,18 +251,20 @@ const DashboardPage = () => {
                 Patient Record Verification
               </CardTitle>
               <CardDescription>
-                Scan a patient's QR code or manually enter the Content Identifier (CID) to verify the authenticity of their record.
+                Use one of the methods below to verify a record's authenticity on the blockchain.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Tabs defaultValue="manual" className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="manual"><Keyboard className="mr-2"/>Manual Entry</TabsTrigger>
-                  <TabsTrigger value="qr"><QrCode className="mr-2"/>Scan QR</TabsTrigger>
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="manual"><Keyboard className="mr-2"/>Manual</TabsTrigger>
+                  <TabsTrigger value="qr"><QrCode className="mr-2"/>Scan</TabsTrigger>
+                   <TabsTrigger value="upload"><Upload className="mr-2"/>Upload</TabsTrigger>
                 </TabsList>
                 <TabsContent value="manual" className="pt-6">
                   <div className="space-y-4">
                     <h3 className="text-lg font-semibold">Manual CID Entry</h3>
+                    <p className="text-sm text-muted-foreground">Enter the record's Content Identifier (CID) directly.</p>
                     <div className="flex gap-2">
                       <Input
                         type="text"
@@ -234,6 +272,7 @@ const DashboardPage = () => {
                         value={cid}
                         onChange={(e) => setCid(e.target.value)}
                         className="text-base"
+                        disabled={isVerifying}
                       />
                       <Button onClick={() => handleVerify(cid)} disabled={isVerifying}>
                         {isVerifying ? <Loader className="animate-spin" /> : 'Verify'}
@@ -243,19 +282,34 @@ const DashboardPage = () => {
                 </TabsContent>
                 <TabsContent value="qr" className="pt-6">
                    <div className="space-y-4 text-center">
-                    <h3 className="text-lg font-semibold">Scan QR Code from a Patient's Device</h3>
+                    <h3 className="text-lg font-semibold">Scan with Camera</h3>
+                     <p className="text-sm text-muted-foreground">Use your device's camera to scan a QR code.</p>
                     {!isScanning ? (
-                      <Button onClick={() => setIsScanning(true)} variant="outline" className="w-full md:w-auto">
-                        <QrCode className="mr-2"/> Start QR Scanner
+                      <Button onClick={startCameraScan} variant="outline" className="w-full md:w-auto">
+                        <Camera className="mr-2"/> Start Camera Scan
                       </Button>
                     ) : (
-                      <Button onClick={stopScanning} variant="destructive" className="w-full md:w-auto">
+                      <Button onClick={stopCameraScan} variant="destructive" className="w-full md:w-auto">
                         <X className="mr-2"/> Stop Scanning
                       </Button>
                     )}
-                    {isScanning && (
-                      <div id="qr-reader" className="w-full max-w-sm mx-auto mt-4 border-2 border-dashed border-primary/50 rounded-lg p-2"></div>
-                    )}
+                    <div id={qrReaderId} className={cn("w-full max-w-sm mx-auto mt-4 rounded-lg", isScanning && "border-2 border-dashed border-primary/50 p-2")}></div>
+                  </div>
+                </TabsContent>
+                <TabsContent value="upload" className="pt-6">
+                  <div className="space-y-4 text-center">
+                    <h3 className="text-lg font-semibold">Upload QR Image</h3>
+                     <p className="text-sm text-muted-foreground">Select a QR code image from your device.</p>
+                    <Input 
+                      type="file" 
+                      accept="image/*" 
+                      ref={fileInputRef} 
+                      onChange={handleFileUpload} 
+                      className="hidden" 
+                    />
+                    <Button onClick={() => fileInputRef.current?.click()} variant="outline" className="w-full md:w-auto" disabled={isVerifying}>
+                        <Upload className="mr-2"/> Choose Image
+                    </Button>
                   </div>
                 </TabsContent>
               </Tabs>
