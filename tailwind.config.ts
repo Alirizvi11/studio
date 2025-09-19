@@ -93,11 +93,31 @@ const config = {
             "background-position": "100% 50%",
           },
         },
+        "spin-slow": {
+          "from": { transform: "rotate(0deg)" },
+          "to": { transform: "rotate(360deg)" },
+        },
+        "spin-medium": {
+          "from": { transform: "rotate(0deg)" },
+          "to": { transform: "rotate(-360deg)" },
+        },
+        "spin-fast": {
+          "from": { transform: "rotate(0deg)" },
+          "to": { transform: "rotate(360deg)" },
+        },
+        "orb-bounce": {
+          "0%, 100%": { transform: "translateY(0) scale(1)", opacity: "1" },
+          "50%": { transform: "translateY(-20px) scale(1.1)", opacity: "0.8" },
+        }
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "gradient-xy": "gradient-xy 15s ease infinite",
+        "spin-slow": "spin-slow 25s linear infinite",
+        "spin-medium": "spin-medium 20s linear infinite",
+        "spin-fast": "spin-fast 15s linear infinite",
+        "orb-bounce": "orb-bounce 4s ease-in-out infinite",
       },
     },
   },
