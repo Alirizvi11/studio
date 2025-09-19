@@ -113,10 +113,21 @@ const Header = () => {
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
           {navItems.map((item) => {
             if (item.adminOnly && role !== 'admin') return null;
-            if (item.guestOnly && role === 'admin') return null;
 
             const isHashLink = item.href.startsWith("#");
             const href = isHashLink ? "/" + item.href : item.href;
+            
+            if (isHashLink) {
+                 return (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    className="text-muted-foreground transition-colors hover:text-primary"
+                  >
+                    {item.name}
+                  </a>
+                 )
+            }
 
             return (
               <Link
