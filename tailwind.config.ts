@@ -85,39 +85,25 @@ const config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
-        "gradient-xy": {
-          "0%, 100%": {
-            "background-position": "0% 50%",
-          },
-          "50%": {
-            "background-position": "100% 50%",
-          },
-        },
-        "spin-slow": {
+        "galaxy-spin": {
           "from": { transform: "rotate(0deg)" },
           "to": { transform: "rotate(360deg)" },
         },
-        "spin-medium": {
+        "galaxy-arm-spin": {
           "from": { transform: "rotate(0deg)" },
-          "to": { transform: "rotate(-360deg)" },
+          "to": { transform: "rotate(180deg)" },
         },
-        "spin-fast": {
-          "from": { transform: "rotate(0deg)" },
-          "to": { transform: "rotate(360deg)" },
-        },
-        "orb-bounce": {
-          "0%, 100%": { transform: "translateY(0) scale(1)", opacity: "1" },
-          "50%": { transform: "translateY(-20px) scale(1.1)", opacity: "0.8" },
+        "galaxy-particle": {
+          "0%, 100%": { transform: 'scale(1)', opacity: '0.8' },
+          "50%": { transform: 'scale(1.5)', opacity: '1' },
         }
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "gradient-xy": "gradient-xy 15s ease infinite",
-        "spin-slow": "spin-slow 25s linear infinite",
-        "spin-medium": "spin-medium 20s linear infinite",
-        "spin-fast": "spin-fast 15s linear infinite",
-        "orb-bounce": "orb-bounce 4s ease-in-out infinite",
+        "galaxy-spin": "galaxy-spin 60s linear infinite",
+        "galaxy-arm-spin": "galaxy-arm-spin 40s linear infinite reverse",
+        "galaxy-particle": "galaxy-particle 3s ease-in-out infinite",
       },
     },
   },
