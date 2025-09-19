@@ -23,18 +23,14 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
+        protocol: 'https'
+        ,
         hostname: 'picsum.photos',
         port: '',
         pathname: '/**',
       },
     ],
   },
-  devServer: {
-    allowedOrigins: [
-      "https://*.cloudworkstations.dev",
-    ],
-  }
 };
 
 export default nextConfig;
