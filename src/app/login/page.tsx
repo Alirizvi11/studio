@@ -56,17 +56,15 @@ export default function LoginPage() {
   
   const handleAdminWalletLogin = async () => {
     setIsLoading(true);
-    try {
-      await connectWallet(true); // true for admin check
-      const state = useRoleStore.getState();
-      if(state.role === 'admin' && state.isLoggedIn) {
-          toast({ title: "Admin Wallet Connected", description: "Welcome back, Admin!" });
-          router.push('/dashboard');
-      } else {
-          // This case is handled by the error thrown from connectWallet
-      }
-    } catch (error: any) {
-        toast({ variant: 'destructive', title: "Access Denied", description: error.message });
+    const errorMessage = await connectWallet(true); // true for admin check
+    if (errorMessage) {
+        toast({ variant: 'destructive', title: "Access Denied", description: errorMessage });
+    } else {
+        const state = useRoleStore.getState();
+        if(state.role === 'admin' && state.isLoggedIn) {
+            toast({ title: "Admin Wallet Connected", description: "Welcome back, Admin!" });
+            router.push('/dashboard');
+        }
     }
     setIsLoading(false);
   }
@@ -82,13 +80,13 @@ export default function LoginPage() {
   
   const handleUserWalletLogin = async () => {
       setIsLoading(true);
-      try {
-        await connectWallet(false); // false for user check
+      const errorMessage = await connectWallet(false); // false for user check
+      if (errorMessage) {
+        toast({ variant: 'destructive', title: "Connection Failed", description: errorMessage });
+      } else {
         setRole('user', true);
         toast({ title: "Wallet Connected", description: "Redirecting to dashboard..." });
         router.push('/dashboard');
-      } catch (error: any) {
-        toast({ variant: 'destructive', title: "Connection Failed", description: error.message });
       }
       setIsLoading(false);
   }

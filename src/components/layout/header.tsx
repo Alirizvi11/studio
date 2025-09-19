@@ -22,7 +22,7 @@ interface RoleState {
   isLoggedIn: boolean;
   setWalletAddress: (address: string | null) => void;
   setRole: (role: UserRole, isLoggedIn: boolean) => void;
-  connectWallet: (isAdminCheck: boolean) => Promise<void>;
+  connectWallet: (isAdminCheck: boolean) => Promise<string | null>;
   logout: () => void;
 }
 
@@ -46,25 +46,24 @@ export const useRoleStore = create<RoleState>((set, get) => ({
                     if (address.toLowerCase() === ADMIN_WALLET_ADDRESS.toLowerCase()) {
                         set({ role: "admin", isLoggedIn: true });
                     } else {
-                        // If admin check fails, we don't log them in as admin
-                        set({ role: "guest", isLoggedIn: false });
-                        throw new Error("This wallet is not authorized for admin access.");
+                        get().logout();
+                        return "This wallet is not authorized for admin access.";
                     }
                 } else {
                     set({ role: "user", isLoggedIn: true });
                 }
+                return null; // Success
             } catch (error: any) {
                 console.error("Error connecting to MetaMask", error);
                 get().logout(); // Ensure clean state on error
-                // Create a more user-friendly error to be caught by the component
-                const message = error.code === 4001 
-                    ? "The connection request was rejected by the user."
-                    : `Failed to connect to MetaMask. Please try again. (${error.message || ""})`;
-                throw new Error(message);
+                
+                if (error.code === 4001) {
+                    return "The connection request was rejected by the user.";
+                }
+                return "Failed to connect to MetaMask. Please try again.";
             }
         } else {
-            alert("MetaMask is not installed. Please install it to use this feature.");
-            throw new Error("MetaMask is not installed.");
+            return "MetaMask is not installed. Please install it to use this feature.";
         }
     }
 }));
