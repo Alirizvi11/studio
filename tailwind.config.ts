@@ -85,25 +85,10 @@ const config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
-        "galaxy-spin": {
-          "from": { transform: "rotate(0deg)" },
-          "to": { transform: "rotate(360deg)" },
-        },
-        "galaxy-arm-spin": {
-          "from": { transform: "rotate(0deg)" },
-          "to": { transform: "rotate(180deg)" },
-        },
-        "galaxy-particle": {
-          "0%, 100%": { transform: 'scale(1)', opacity: '0.8' },
-          "50%": { transform: 'scale(1.5)', opacity: '1' },
-        }
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "galaxy-spin": "galaxy-spin 60s linear infinite",
-        "galaxy-arm-spin": "galaxy-arm-spin 40s linear infinite reverse",
-        "galaxy-particle": "galaxy-particle 3s ease-in-out infinite",
       },
     },
   },

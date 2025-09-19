@@ -78,4 +78,9 @@
     background-image: linear-gradient(to right, hsl(var(--border) / 0.4) 1px, transparent 1px), linear-gradient(to bottom, hsl(var(--border) / 0.4) 1px, transparent 1px);
     background-size: 3rem 3rem;
   }
+  .interactive-orb {
+    @apply absolute top-1/2 left-1/2 w-96 h-96 rounded-full transition-transform duration-200 ease-out;
+    background: radial-gradient(circle, hsl(var(--primary) / 0.2) 0%, transparent 60%);
+    box-shadow: 0 0 80px hsl(var(--primary) / 0.2), 0 0 120px hsl(var(--secondary) / 0.1);
+  }
 }

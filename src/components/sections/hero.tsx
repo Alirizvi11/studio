@@ -1,12 +1,26 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowDown, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 const HeroSection = () => {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const handleMouseMove = (event: MouseEvent) => {
+      setMousePosition({ x: event.clientX, y: event.clientY });
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+    };
+  }, []);
+
   return (
     <section id="home" className="relative h-screen flex items-center justify-center overflow-hidden">
         <div className="container px-4 md:px-6 z-10">
@@ -35,31 +49,12 @@ const HeroSection = () => {
                 </div>
 
                 <div className="relative h-[400px] md:h-full w-full max-w-lg mx-auto md:mx-0 flex items-center justify-center">
-                    <div className="absolute w-full h-full animate-galaxy-spin">
-                        {Array.from({ length: 3 }).map((_, i) => (
-                            <div
-                                key={i}
-                                className="absolute inset-0"
-                                style={{ transform: `rotate(${i * 120}deg)` }}
-                            >
-                                <div className="absolute w-full h-full animate-galaxy-arm-spin">
-                                    {Array.from({ length: 30 }).map((_, j) => (
-                                        <div
-                                            key={j}
-                                            className="absolute w-1.5 h-1.5 rounded-full bg-primary/80 animate-galaxy-particle"
-                                            style={{
-                                                top: `50%`,
-                                                left: `${j * 3 + 5}%`,
-                                                animationDelay: `${j * 0.1}s, ${i * 0.5}s`,
-                                                opacity: 1 - j / 30,
-                                            }}
-                                        ></div>
-                                    ))}
-                                </div>
-                            </div>
-                        ))}
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white blur-sm"></div>
-                    </div>
+                    <div
+                        className="interactive-orb"
+                        style={{
+                          transform: `translate(-50%, -50%) translate(${mousePosition.x * 0.1}px, ${mousePosition.y * 0.1}px)`
+                        }}
+                    ></div>
                 </div>
 
             </div>
