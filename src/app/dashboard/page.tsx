@@ -12,6 +12,14 @@ import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { QrCode, Search, FileCheck, ShieldAlert, Loader, X, Server, Database, Keyboard, Plus, Heart, User, Pill, Stethoscope, UserCheck, ShieldCheck } from 'lucide-react';
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { RegisterMedicineForm } from '@/components/dashboard/register-medicine-form';
 
 type VerificationStatus = 'idle' | 'scanning' | 'verifying' | 'verified' | 'error';
 
@@ -130,15 +138,6 @@ const DashboardPage = () => {
     setIsScanning(false);
   }
 
-    const features = [
-    { label: "Register Medicine", icon: Pill, action: () => {} },
-    { label: "Medicine Lookup", icon: Search, action: () => {} },
-    { label: "Register Organ", icon: Heart, action: () => {} },
-    { label: "Organ Lookup", icon: Stethoscope, action: () => {} },
-    { label: "Register Donor", icon: User, action: () => {} },
-    { label: "Donor Lookup", icon: UserCheck, action: () => {} },
-  ];
-
   return (
     <>
       <Header />
@@ -220,19 +219,88 @@ const DashboardPage = () => {
           </div>
 
            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-            {features.map((feature) => (
-              <Card key={feature.label} className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer" onClick={feature.action}>
-                  <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                      <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
-                        <feature.icon className="h-6 w-6 text-primary" />
-                      </div>
-                      <CardTitle>{feature.label}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                      <p className="text-muted-foreground">Coming soon...</p>
-                  </CardContent>
-              </Card>
-            ))}
+            <Dialog>
+              <DialogTrigger asChild>
+                <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+                    <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                        <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                          <Pill className="h-6 w-6 text-primary" />
+                        </div>
+                        <CardTitle>Register Medicine</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground">Add a new medicine to the decentralized ledger.</p>
+                    </CardContent>
+                </Card>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[600px]">
+                <DialogHeader>
+                  <DialogTitle>Register New Medicine</DialogTitle>
+                </DialogHeader>
+                <RegisterMedicineForm />
+              </DialogContent>
+            </Dialog>
+
+            <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+              <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                  <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                    <Search className="h-6 w-6 text-primary" />
+                  </div>
+                  <CardTitle>Medicine Lookup</CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <p className="text-muted-foreground">Coming soon...</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+              <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                  <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                    <Heart className="h-6 w-6 text-primary" />
+                  </div>
+                  <CardTitle>Register Organ</CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <p className="text-muted-foreground">Coming soon...</p>
+              </CardContent>
+            </Card>
+
+            <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+              <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                  <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                    <Stethoscope className="h-6 w-6 text-primary" />
+                  </div>
+                  <CardTitle>Organ Lookup</CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <p className="text-muted-foreground">Coming soon...</p>
+              </CardContent>
+            </Card>
+
+            <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+              <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                  <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                    <User className="h-6 w-6 text-primary" />
+                  </div>
+                  <CardTitle>Register Donor</CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <p className="text-muted-foreground">Coming soon...</p>
+              </CardContent>
+            </Card>
+
+            <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+              <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                  <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                    <UserCheck className="h-6 w-6 text-primary" />
+                  </div>
+                  <CardTitle>Donor Lookup</CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <p className="text-muted-foreground">Coming soon...</p>
+              </CardContent>
+            </Card>
+
           </div>
 
             <div className="text-center">

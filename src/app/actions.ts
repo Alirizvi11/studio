@@ -3,22 +3,22 @@
 import { z } from "zod";
 import { categorizeInquiry } from "@/ai/flows/contact-form-inquiry-categorization";
 
-const formSchema = z.object({
+const contactFormSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
   message: z.string().min(10),
 });
 
-type FormState = {
+type ContactFormState = {
   message: string;
   type: "success" | "error";
   data?: { category: string; reason: string };
 };
 
 export async function submitInquiry(
-  values: z.infer<typeof formSchema>
-): Promise<FormState> {
-  const validatedFields = formSchema.safeParse(values);
+  values: z.infer<typeof contactFormSchema>
+): Promise<ContactFormState> {
+  const validatedFields = contactFormSchema.safeParse(values);
 
   if (!validatedFields.success) {
     const firstError = validatedFields.error.errors[0];
@@ -42,6 +42,68 @@ export async function submitInquiry(
     console.error("AI Categorization Error:", error);
     return {
       message: "An error occurred while processing your request. Please try again later.",
+      type: "error",
+    };
+  }
+}
+
+const medicineSchema = z.object({
+  name: z.string().min(1, "Medicine Name is required"),
+  manufacturer: z.string().min(1, "Manufacturer is required"),
+  batchNumber: z.string().min(1, "Batch Number is required"),
+  expiryDate: z.string().min(1, "Expiry Date is required"),
+  dosage: z.string().min(1, "Dosage is required"),
+  description: z.string().min(1, "Description is required"),
+});
+
+type RegisterMedicineState = {
+  message: string;
+  type: "success" | "error";
+  data?: {
+    cid: string;
+    txHash: string;
+  };
+};
+
+export async function registerMedicine(
+  values: z.infer<typeof medicineSchema>
+): Promise<RegisterMedicineState> {
+  const validatedFields = medicineSchema.safeParse(values);
+
+  if (!validatedFields.success) {
+    const firstError = validatedFields.error.errors[0];
+    return {
+      message: `${firstError.path[0]}: ${firstError.message}`,
+      type: "error",
+    };
+  }
+
+  try {
+    const response = await fetch('https://medledger.onrender.com/api/medicine', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(validatedFields.data)
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: 'Registration failed with status ' + response.status }));
+        throw new Error(errorData.error || `HTTP ${response.status}: Registration failed`);
+    }
+
+    const data = await response.json();
+    console.log("Registration successful:", data);
+    return {
+      message: "Medicine registered successfully!",
+      type: "success",
+      data: {
+        cid: data.cid,
+        txHash: data.txHash
+      }
+    };
+  } catch (error: any) {
+    console.error("Medicine Registration Error:", error);
+    return {
+      message: error.message || "An unexpected error occurred during registration.",
       type: "error",
     };
   }
