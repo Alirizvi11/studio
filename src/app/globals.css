@@ -92,7 +92,7 @@
   }
 
   .galaxy-arm {
-      @apply absolute top-1/2 left-1/2 w-[250px] h-[250px] border-[2px] border-transparent rounded-full;
+      @apply absolute top-1/2 left-1/2 w-[200px] h-[200px] border-[2px] border-transparent rounded-full;
       border-top-color: hsl(var(--secondary) / 0.5);
       animation: rotate-galaxy 10s linear infinite;
   }
@@ -118,16 +118,13 @@
       @apply w-full h-full absolute top-0 left-0 rounded-full;
       background: transparent;
       box-shadow: 
-          /* A few large, bright "stars" */
-          20px 50px 2px hsl(var(--primary) / 0.8),
-          -70px 180px 3px hsl(var(--secondary) / 0.9),
-          150px -100px 2px hsl(var(--primary) / 0.7),
-          
-          /* A field of smaller, dimmer "stars" */
-          100px 200px 1px hsl(var(--foreground) / 0.5),
-          -150px -50px 1px hsl(var(--foreground) / 0.4),
-          200px 10px 0px hsl(var(--foreground) / 0.6),
-          -20px -150px 1px hsl(var(--foreground) / 0.5);
+          10px 30px 1px hsl(var(--primary) / 0.8),
+          -50px 120px 2px hsl(var(--secondary) / 0.9),
+          100px -80px 1px hsl(var(--primary) / 0.7),
+          80px 150px 1px hsl(var(--foreground) / 0.5),
+          -100px -30px 1px hsl(var(--foreground) / 0.4),
+          150px 5px 0px hsl(var(--foreground) / 0.6),
+          -10px -100px 1px hsl(var(--foreground) / 0.5);
       animation: rotate-stars 60s linear infinite;
   }
 }

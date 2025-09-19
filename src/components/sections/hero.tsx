@@ -51,7 +51,7 @@ const HeroSection = () => {
                     </div>
                 </div>
 
-                <div className="relative h-[400px] md:h-[500px] w-full max-w-lg mx-auto md:mx-0 flex items-center justify-center [perspective:800px]">
+                <div className="relative h-[300px] md:h-[400px] w-full max-w-md mx-auto md:mx-0 flex items-center justify-center [perspective:800px]">
                     <div
                         className="galaxy-container"
                         style={{
