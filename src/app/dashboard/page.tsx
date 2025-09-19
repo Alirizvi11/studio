@@ -9,8 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { QrCode, Search, FileCheck, ShieldAlert, Loader, X, Server, Database } from 'lucide-react';
+import { QrCode, Search, FileCheck, ShieldAlert, Loader, X, Server, Database, Keyboard } from 'lucide-react';
 import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type VerificationStatus = 'idle' | 'scanning' | 'verifying' | 'verified' | 'error';
 
@@ -126,6 +127,10 @@ const DashboardPage = () => {
       toast({ variant: 'destructive', title: "Verification Failed", description: "Record could not be authenticated." });
     }
   };
+  
+  const stopScanning = () => {
+    setIsScanning(false);
+  }
 
   return (
     <>
@@ -152,36 +157,47 @@ const DashboardPage = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid md:grid-cols-2 gap-8 items-start">
-                
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold">Manual CID Entry</h3>
-                  <div className="flex gap-2">
-                    <Input
-                      type="text"
-                      placeholder="Enter patient record CID..."
-                      value={cid}
-                      onChange={(e) => setCid(e.target.value)}
-                      className="text-base"
-                    />
-                    <Button onClick={() => handleVerify(cid)} disabled={verificationStatus === 'verifying'}>
-                      {verificationStatus === 'verifying' ? <Loader className="animate-spin" /> : 'Verify'}
-                    </Button>
+              <Tabs defaultValue="manual" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="manual"><Keyboard className="mr-2"/>Manual Entry</TabsTrigger>
+                  <TabsTrigger value="qr"><QrCode className="mr-2"/>Scan QR</TabsTrigger>
+                </TabsList>
+                <TabsContent value="manual" className="pt-6">
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold">Manual CID Entry</h3>
+                    <div className="flex gap-2">
+                      <Input
+                        type="text"
+                        placeholder="Enter patient record CID..."
+                        value={cid}
+                        onChange={(e) => setCid(e.target.value)}
+                        className="text-base"
+                      />
+                      <Button onClick={() => handleVerify(cid)} disabled={verificationStatus === 'verifying'}>
+                        {verificationStatus === 'verifying' ? <Loader className="animate-spin" /> : 'Verify'}
+                      </Button>
+                    </div>
                   </div>
-                </div>
-
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold">Scan QR Code</h3>
-                  <Button onClick={() => setIsScanning(!isScanning)} variant="outline" className="w-full">
-                    {isScanning ? <><X className="mr-2"/> Stop Scanning</> : <><QrCode className="mr-2"/> Start QR Scanner</>}
-                  </Button>
-                </div>
-              </div>
-
-              {isScanning && (
-                <div id="qr-reader" className="w-full max-w-sm mx-auto mt-8 border-2 border-dashed border-primary/50 rounded-lg p-2"></div>
-              )}
-
+                </TabsContent>
+                <TabsContent value="qr" className="pt-6">
+                   <div className="space-y-4 text-center">
+                    <h3 className="text-lg font-semibold">Scan QR Code from a Patient's Device</h3>
+                    {!isScanning ? (
+                      <Button onClick={() => setIsScanning(true)} variant="outline" className="w-full md:w-auto">
+                        <QrCode className="mr-2"/> Start QR Scanner
+                      </Button>
+                    ) : (
+                      <Button onClick={stopScanning} variant="destructive" className="w-full md:w-auto">
+                        <X className="mr-2"/> Stop Scanning
+                      </Button>
+                    )}
+                    {isScanning && (
+                      <div id="qr-reader" className="w-full max-w-sm mx-auto mt-4 border-2 border-dashed border-primary/50 rounded-lg p-2"></div>
+                    )}
+                  </div>
+                </TabsContent>
+              </Tabs>
+              
               <CidVerificationResult cid={cid} status={verificationStatus} />
 
             </CardContent>
