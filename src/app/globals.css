@@ -133,7 +133,7 @@
     top: -50px;
     left: 50%;
     height: 2px;
-    background: linear-gradient(-45deg, hsl(var(--primary) / 0.8), rgba(0, 0, 255, 0));
+    background: linear-gradient(45deg, hsl(var(--primary) / 0.8), rgba(0, 0, 255, 0));
     border-radius: 999px;
     filter: drop-shadow(0 0 6px hsl(var(--primary) / 0.5));
     animation: tail 3s ease-in-out infinite, shooting 3s ease-in-out infinite;
@@ -169,9 +169,9 @@
 
 @keyframes shooting {
   0% {
-    transform: translateX(-50vw) translateY(-50vh) rotate(-45deg);
+    transform: translateX(-50vw) translateY(-50vh) rotate(45deg);
   }
   100% {
-    transform: translateX(50vw) translateY(50vh) rotate(-45deg);
+    transform: translateX(50vw) translateY(50vh) rotate(45deg);
   }
 }
