@@ -92,9 +92,9 @@ const Header = () => {
 
   const navItems = [
     { name: "Features", href: "#features" },
-    { name: "Demo", href: "#demo" },
+    { name: "Demo", href: "#demo", guestOnly: true },
     { name: "Admin", href: "/admin", adminOnly: true },
-    { name: "Mission", href: "#spiritual" },
+    { name: "Mission", href: "#spiritual", guestOnly: true },
     { name: "Contact", href: "#contact" },
   ];
 
@@ -113,24 +113,16 @@ const Header = () => {
         </Link>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
           {navItems.map((item) => {
-            if (item.href.startsWith("#")) {
-               return (
-                 <Link
-                    key={item.name}
-                    href={"/" + item.href}
-                    className="text-muted-foreground transition-colors hover:text-primary"
-                  >
-                    {item.name}
-                  </Link>
-               )
-            }
-            if (item.adminOnly && role !== 'admin') {
-              return null;
-            }
+            if (item.adminOnly && role !== 'admin') return null;
+            if (item.guestOnly && role === 'admin') return null;
+
+            const isHashLink = item.href.startsWith("#");
+            const href = isHashLink ? "/" + item.href : item.href;
+
             return (
               <Link
                 key={item.name}
-                href={item.href}
+                href={href}
                 className="text-muted-foreground transition-colors hover:text-primary"
               >
                 {item.name}
