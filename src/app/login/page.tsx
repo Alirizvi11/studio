@@ -32,7 +32,7 @@ const GoogleIcon = () => (
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const { role, isLoggedIn, setRole, connectWallet } = useRoleStore();
+  const { isLoggedIn, setRole, connectWallet } = useRoleStore();
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -94,7 +94,7 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex items-center justify-center min-h-screen bg-grid-white/[0.07] p-4">
-      <div className="absolute top-4 left-4">
+       <div className="absolute top-4 left-4">
         <Link href="/">
           <Button variant="outline">
             <Home className="mr-2 h-4 w-4" />

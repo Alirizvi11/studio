@@ -36,34 +36,35 @@ export const useRoleStore = create<RoleState>((set, get) => ({
         set({ role: "guest", isLoggedIn: false, walletAddress: null });
     },
     connectWallet: async (isAdminCheck) => {
-        if (window.ethereum) {
-            try {
-                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-                const address = accounts[0];
-                set({ walletAddress: address });
-
-                if (isAdminCheck) {
-                    if (address.toLowerCase() === ADMIN_WALLET_ADDRESS.toLowerCase()) {
-                        set({ role: "admin", isLoggedIn: true });
-                    } else {
-                        get().logout();
-                        return "This wallet is not authorized for admin access.";
-                    }
-                } else {
-                    set({ role: "user", isLoggedIn: true });
-                }
-                return null; // Success
-            } catch (error: any) {
-                console.error("Error connecting to MetaMask", error);
-                get().logout(); // Ensure clean state on error
-                
-                if (error.code === 4001) {
-                    return "The connection request was rejected by the user.";
-                }
-                return "Failed to connect to MetaMask. Please try again.";
-            }
-        } else {
+        if (!window.ethereum) {
             return "MetaMask is not installed. Please install it to use this feature.";
+        }
+
+        try {
+            const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+            const address = accounts[0];
+            set({ walletAddress: address });
+
+            if (isAdminCheck) {
+                if (address.toLowerCase() === ADMIN_WALLET_ADDRESS.toLowerCase()) {
+                    set({ role: "admin", isLoggedIn: true });
+                    return null; // Success
+                } else {
+                    get().logout();
+                    return "This wallet is not authorized for admin access.";
+                }
+            } else {
+                set({ role: "user", isLoggedIn: true });
+                return null; // Success
+            }
+        } catch (error: any) {
+            console.error("Error connecting to MetaMask", error);
+            get().logout(); // Ensure clean state on error
+            
+            if (error.code === 4001) {
+                return "The connection request was rejected by the user.";
+            }
+            return "Failed to connect to MetaMask. Please try again.";
         }
     }
 }));
@@ -92,9 +93,7 @@ const Header = () => {
 
   const navItems = [
     { name: "Features", href: "#features" },
-    { name: "Demo", href: "#demo", guestOnly: true },
     { name: "Admin", href: "/admin", adminOnly: true },
-    { name: "Mission", href: "#spiritual", guestOnly: true },
     { name: "Contact", href: "#contact" },
   ];
 
