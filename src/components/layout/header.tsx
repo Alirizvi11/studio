@@ -2,55 +2,65 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from 'next/navigation';
 import { create } from 'zustand';
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/ui/logo";
 import { Button } from "@/components/ui/button";
-import { ShieldCheck, User } from "lucide-react";
+import { ShieldCheck, User, LogOut } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
 
 // In a real app, this would come from a secure backend
 const ADMIN_WALLET_ADDRESS = "0x1fecffb1b8e5099bbcc9364deafac988204c0f5a"; 
 
-type UserRole = "admin" | "user";
+type UserRole = "admin" | "user" | "guest";
 
 interface RoleState {
   walletAddress: string | null;
   role: UserRole;
+  isLoggedIn: boolean;
   setWalletAddress: (address: string | null) => void;
-  setRole: (role: UserRole) => void;
-  connectWallet: () => Promise<void>;
-  checkAdminStatus: (address: string) => void;
+  setRole: (role: UserRole, isLoggedIn: boolean) => void;
+  connectWallet: (isAdminCheck: boolean) => Promise<void>;
+  logout: () => void;
 }
 
-export const useRoleStore = create<RoleState>((set) => ({
+export const useRoleStore = create<RoleState>((set, get) => ({
     walletAddress: null,
-    role: "user",
+    role: "guest",
+    isLoggedIn: false,
     setWalletAddress: (address) => set({ walletAddress: address }),
-    setRole: (role) => set({ role }),
-    checkAdminStatus: (address) => {
-        if (address.toLowerCase() === ADMIN_WALLET_ADDRESS) {
-            set({ role: "admin" });
-        } else {
-            set({ role: "user" });
-        }
+    setRole: (role, isLoggedIn) => set({ role, isLoggedIn }),
+    logout: () => {
+        set({ role: "guest", isLoggedIn: false, walletAddress: null });
     },
-    connectWallet: async () => {
+    connectWallet: async (isAdminCheck) => {
         if (window.ethereum) {
             try {
                 const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
                 const address = accounts[0];
                 set({ walletAddress: address });
-                if (address.toLowerCase() === ADMIN_WALLET_ADDRESS) {
-                    set({ role: "admin" });
+
+                if (isAdminCheck) {
+                    if (address.toLowerCase() === ADMIN_WALLET_ADDRESS.toLowerCase()) {
+                        set({ role: "admin", isLoggedIn: true });
+                    } else {
+                        // If admin check fails, we don't log them in as admin
+                        set({ role: "guest", isLoggedIn: false });
+                        throw new Error("This wallet is not authorized for admin access.");
+                    }
                 } else {
-                    set({ role: "user" });
+                    set({ role: "user", isLoggedIn: true });
                 }
             } catch (error) {
                 console.error("Error connecting to MetaMask", error);
-                alert("Failed to connect wallet.");
+                get().logout(); // Ensure clean state on error
+                throw error; // re-throw to be caught in component
             }
         } else {
             alert("MetaMask is not installed. Please install it to use this feature.");
+            throw new Error("MetaMask is not installed.");
         }
     }
 }));
@@ -58,7 +68,9 @@ export const useRoleStore = create<RoleState>((set) => ({
 
 const Header = () => {
   const [scrolled, setScrolled] = React.useState(false);
-  const { walletAddress, connectWallet, setWalletAddress, role, checkAdminStatus } = useRoleStore();
+  const { isLoggedIn, role, walletAddress, logout } = useRoleStore();
+  const { toast } = useToast();
+  const router = useRouter();
 
 
   React.useEffect(() => {
@@ -66,45 +78,14 @@ const Header = () => {
       setScrolled(window.scrollY > 10);
     };
     window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
-    const checkWallet = async () => {
-      if (window.ethereum) {
-        try {
-          const accounts = await window.ethereum.request({ method: 'eth_accounts' });
-          if (accounts.length > 0) {
-            const address = accounts[0];
-            setWalletAddress(address);
-            checkAdminStatus(address);
-          }
-        } catch (error) {
-          console.error("Error checking for existing wallet connection", error);
-        }
-      }
-    };
-    checkWallet();
-
-    const handleAccountsChanged = (accounts: string[]) => {
-      if (accounts.length > 0) {
-        const address = accounts[0];
-        setWalletAddress(address);
-        checkAdminStatus(address);
-      } else {
-        setWalletAddress(null);
-        useRoleStore.getState().setRole("user"); // Reset to user on disconnect
-      }
-    };
-
-    if (window.ethereum) {
-      window.ethereum.on('accountsChanged', handleAccountsChanged);
-    }
-
-    return () => {
-        window.removeEventListener("scroll", handleScroll);
-        if (window.ethereum) {
-            window.ethereum.removeListener('accountsChanged', handleAccountsChanged);
-        }
-    }
-  }, [setWalletAddress, checkAdminStatus]);
+  const handleLogout = () => {
+    logout();
+    toast({ title: "Logged Out", description: "You have been successfully logged out." });
+    router.push('/login');
+  }
 
   const navItems = [
     { name: "Features", href: "#features" },
@@ -129,6 +110,17 @@ const Header = () => {
         </Link>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
           {navItems.map((item) => {
+            if (item.href.startsWith("#")) {
+               return (
+                 <Link
+                    key={item.name}
+                    href={"/" + item.href}
+                    className="text-muted-foreground transition-colors hover:text-primary"
+                  >
+                    {item.name}
+                  </Link>
+               )
+            }
             if (item.adminOnly && role !== 'admin') {
               return null;
             }
@@ -144,20 +136,32 @@ const Header = () => {
            })}
         </nav>
         <div className="flex items-center gap-4">
-           <Link href="/dashboard">
-            <Button>
-              <ShieldCheck className="mr-2 h-4 w-4" />
-              Dashboard
-            </Button>
-          </Link>
-          {walletAddress ? (
-             <div className="flex items-center gap-2 text-sm text-muted-foreground bg-card px-3 py-1.5 rounded-md border">
-                <User className="h-4 w-4 text-primary" />
-                <span>{`${walletAddress.substring(0, 6)}...${walletAddress.substring(walletAddress.length - 4)}`}</span>
-             </div>
-          ) : (
-            <Button variant="outline" onClick={connectWallet}>Connect Wallet</Button>
-          )}
+           {isLoggedIn ? (
+            <>
+                <Link href="/dashboard">
+                    <Button>
+                        <ShieldCheck className="mr-2 h-4 w-4" />
+                        Dashboard
+                    </Button>
+                </Link>
+                {role === 'admin' && walletAddress && (
+                    <div className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground bg-card px-3 py-1.5 rounded-md border">
+                        <User className="h-4 w-4 text-primary" />
+                        <span>{`${walletAddress.substring(0, 6)}...${walletAddress.substring(walletAddress.length - 4)}`}</span>
+                    </div>
+                )}
+                <Button variant="outline" size="icon" onClick={handleLogout}>
+                    <LogOut className="h-4 w-4" />
+                </Button>
+            </>
+           ) : (
+             <Link href="/login">
+                <Button>
+                    <User className="mr-2 h-4 w-4" />
+                    Login
+                </Button>
+            </Link>
+           )}
         </div>
       </div>
     </header>

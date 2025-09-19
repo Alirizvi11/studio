@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Card,
@@ -14,8 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Wallet, Mail, Lock } from 'lucide-react';
-import Link from 'next/link';
+import { Wallet, Mail, Lock, Loader2 } from 'lucide-react';
 import { useRoleStore } from '@/components/layout/header';
 import { useToast } from "@/hooks/use-toast";
 
@@ -32,42 +31,66 @@ const GoogleIcon = () => (
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const { setRole, connectWallet } = useRoleStore();
+  const { role, isLoggedIn, setRole, connectWallet } = useRoleStore();
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (isLoggedIn) {
+      router.push('/dashboard');
+    }
+  }, [isLoggedIn, router]);
 
   const handleAdminEmailLogin = () => {
+    setIsLoading(true);
     if (adminEmail === 'alirizvi9936@gmail.com' && adminPassword === 'Myworld@4444') {
-      setRole('admin');
+      setRole('admin', true);
       toast({ title: "Admin Login Successful", description: "Welcome back, Admin!" });
       router.push('/dashboard');
     } else {
       toast({ variant: 'destructive', title: "Login Failed", description: "Invalid email or password." });
     }
+    setIsLoading(false);
   };
   
   const handleAdminWalletLogin = async () => {
-    await connectWallet();
-    const state = useRoleStore.getState();
-    if(state.role === 'admin') {
-        toast({ title: "Admin Wallet Connected", description: "Welcome back, Admin!" });
-        router.push('/dashboard');
-    } else {
-        toast({ variant: 'destructive', title: "Access Denied", description: "This wallet is not authorized for admin access." });
+    setIsLoading(true);
+    try {
+      await connectWallet(true); // true for admin check
+      const state = useRoleStore.getState();
+      if(state.role === 'admin' && state.isLoggedIn) {
+          toast({ title: "Admin Wallet Connected", description: "Welcome back, Admin!" });
+          router.push('/dashboard');
+      } else {
+          // This case should be handled by the error thrown from connectWallet
+      }
+    } catch (error: any) {
+        toast({ variant: 'destructive', title: "Access Denied", description: error.message });
     }
+    setIsLoading(false);
   }
 
   const handleUserGoogleLogin = () => {
-    setRole('user');
+    setIsLoading(true);
+    // This is a placeholder for actual Google Sign-In
+    setRole('user', true);
     toast({ title: "Login Successful", description: "Redirecting to dashboard..." });
     router.push('/dashboard');
+    setIsLoading(false);
   };
   
   const handleUserWalletLogin = async () => {
-      await connectWallet();
-      setRole('user');
-      toast({ title: "Wallet Connected", description: "Redirecting to dashboard..." });
-      router.push('/dashboard');
+      setIsLoading(true);
+      try {
+        await connectWallet(false); // false for user check
+        setRole('user', true);
+        toast({ title: "Wallet Connected", description: "Redirecting to dashboard..." });
+        router.push('/dashboard');
+      } catch (error: any) {
+        toast({ variant: 'destructive', title: "Connection Failed", description: error.message });
+      }
+      setIsLoading(false);
   }
 
   return (
@@ -88,8 +111,8 @@ export default function LoginPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Button variant="outline" className="w-full" onClick={handleUserGoogleLogin}>
-                  <GoogleIcon />
+              <Button variant="outline" className="w-full" onClick={handleUserGoogleLogin} disabled={isLoading}>
+                  {isLoading ? <Loader2 className="mr-2 animate-spin"/> : <GoogleIcon />}
                   Sign in with Google
               </Button>
               <div className="relative">
@@ -102,8 +125,8 @@ export default function LoginPage() {
                   </span>
                 </div>
               </div>
-              <Button variant="secondary" className="w-full" onClick={handleUserWalletLogin}>
-                  <Wallet className="mr-2 h-4 w-4" />
+              <Button variant="secondary" className="w-full" onClick={handleUserWalletLogin} disabled={isLoading}>
+                  {isLoading ? <Loader2 className="mr-2 animate-spin"/> : <Wallet className="mr-2 h-4 w-4" />}
                   Connect Wallet
               </Button>
             </CardContent>
@@ -136,6 +159,7 @@ export default function LoginPage() {
                       className="pl-10"
                       value={adminEmail}
                       onChange={(e) => setAdminEmail(e.target.value)}
+                      disabled={isLoading}
                     />
                 </div>
               </div>
@@ -150,10 +174,14 @@ export default function LoginPage() {
                       className="pl-10"
                       value={adminPassword}
                       onChange={(e) => setAdminPassword(e.target.value)}
+                      disabled={isLoading}
                     />
                 </div>
               </div>
-              <Button className="w-full" onClick={handleAdminEmailLogin}>Sign In with Email</Button>
+              <Button className="w-full" onClick={handleAdminEmailLogin} disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 animate-spin"/>}
+                Sign In with Email
+              </Button>
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t" />
@@ -164,8 +192,8 @@ export default function LoginPage() {
                   </span>
                 </div>
               </div>
-              <Button variant="secondary" className="w-full" onClick={handleAdminWalletLogin}>
-                  <Wallet className="mr-2 h-4 w-4" />
+              <Button variant="secondary" className="w-full" onClick={handleAdminWalletLogin} disabled={isLoading}>
+                  {isLoading ? <Loader2 className="mr-2 animate-spin"/> : <Wallet className="mr-2 h-4 w-4" />}
                   Connect Admin Wallet
               </Button>
             </CardContent>

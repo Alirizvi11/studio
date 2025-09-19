@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { useToast } from "@/hooks/use-toast";
 import Header, { useRoleStore } from '@/components/layout/header';
@@ -104,11 +105,21 @@ const VerificationResultDisplay = ({ result }: { result: VerificationResult | nu
 const DashboardPage = () => {
   const { toast } = useToast();
   const role = useRoleStore((state) => state.role);
+  const router = useRouter();
+
   const [cid, setCid] = useState('');
   const [verificationResult, setVerificationResult] = useState<VerificationResult | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
+
+  useEffect(() => {
+    // Redirect to login if not authenticated
+    const isLoggedIn = useRoleStore.getState().isLoggedIn;
+    if (!isLoggedIn) {
+      router.push('/login');
+    }
+  }, [router]);
 
   useEffect(() => {
     if (isScanning) {
