@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { QrCode, Search, FileCheck, ShieldAlert, Loader, X, Server, Database, Keyboard } from 'lucide-react';
+import { QrCode, Search, FileCheck, ShieldAlert, Loader, X, Server, Database, Keyboard, Plus, Heart, User, Syringe, Pill, Stethoscope } from 'lucide-react';
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -80,7 +80,7 @@ const DashboardPage = () => {
       );
       scannerRef.current.render(onScanSuccess, onScanFailure);
     } else {
-      if (scannerRef.current) {
+      if (scannerRef.current?.getState() === 2) { // 2 is SCANNING STATE
         scannerRef.current.clear().catch(error => {
           console.error("Failed to clear html5-qrcode-scanner.", error);
         });
@@ -88,7 +88,7 @@ const DashboardPage = () => {
     }
 
     return () => {
-       if (scannerRef.current) {
+      if (scannerRef.current?.getState() === 2) {
         scannerRef.current.clear().catch(error => {
           console.error("Failed to clear html5-qrcode-scanner on unmount.", error);
         });
@@ -114,11 +114,9 @@ const DashboardPage = () => {
     }
     setVerificationStatus('verifying');
     
-    // Simulate a network call to a smart contract
     await new Promise(resolve => setTimeout(resolve, 2000));
     
-    // Simulate success or failure
-    const isSuccess = Math.random() > 0.2; // 80% success rate for demo
+    const isSuccess = Math.random() > 0.2; 
     if (isSuccess) {
       setVerificationStatus('verified');
       toast({ title: "Verification Successful", description: "Patient record is authentic." });
@@ -132,28 +130,37 @@ const DashboardPage = () => {
     setIsScanning(false);
   }
 
+    const features = [
+    { label: "Register Medicine", icon: Pill, action: () => {} },
+    { label: "Medicine Lookup", icon: Search, action: () => {} },
+    { label: "Register Organ", icon: Heart, action: () => {} },
+    { label: "Organ Lookup", icon: Stethoscope, action: () => {} },
+    { label: "Register Donor", icon: User, action: () => {} },
+    { label: "Donor Lookup", icon: UserCheck, action: () => {} },
+  ];
+
   return (
     <>
       <Header />
       <main className="container mx-auto px-4 md:px-6 py-24 sm:py-32">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           <div className="text-center space-y-4 mb-16">
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
-              Patient Record Verification
+              MedLedger Dashboard
             </h1>
             <p className="text-lg text-muted-foreground">
-              Scan a patient's QR code or manually enter the Content Identifier (CID) to verify the authenticity of their record from IPFS and the blockchain.
+              Verify records, manage assets, and interact with the decentralized healthcare ecosystem.
             </p>
           </div>
 
-          <Card className="bg-card/50 backdrop-blur-lg border-primary/20 shadow-xl">
+          <Card className="bg-card/50 backdrop-blur-lg border-primary/20 shadow-xl mb-16">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Search />
-                Verify Record
+                <ShieldCheck />
+                Patient Record Verification
               </CardTitle>
               <CardDescription>
-                Choose your method of verification.
+                Scan a patient's QR code or manually enter the Content Identifier (CID) to verify the authenticity of their record.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -203,7 +210,32 @@ const DashboardPage = () => {
             </CardContent>
           </Card>
 
-            <div className="mt-16 text-center">
+           <div className="text-center space-y-4 mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
+              Management Portal
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Register and look up various assets on the blockchain, from medicines to organ donations.
+            </p>
+          </div>
+
+           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+            {features.map((feature) => (
+              <Card key={feature.label} className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer" onClick={feature.action}>
+                  <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                      <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                        <feature.icon className="h-6 w-6 text-primary" />
+                      </div>
+                      <CardTitle>{feature.label}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                      <p className="text-muted-foreground">Coming soon...</p>
+                  </CardContent>
+              </Card>
+            ))}
+          </div>
+
+            <div className="text-center">
                 <h3 className="text-2xl font-bold mb-4">How it Works</h3>
                 <div className="grid md:grid-cols-3 gap-8 text-left">
                     <Card>
