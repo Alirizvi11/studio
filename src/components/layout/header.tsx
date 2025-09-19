@@ -53,10 +53,14 @@ export const useRoleStore = create<RoleState>((set, get) => ({
                 } else {
                     set({ role: "user", isLoggedIn: true });
                 }
-            } catch (error) {
+            } catch (error: any) {
                 console.error("Error connecting to MetaMask", error);
                 get().logout(); // Ensure clean state on error
-                throw error; // re-throw to be caught in component
+                // Create a more user-friendly error to be caught by the component
+                const message = error.code === 4001 
+                    ? "The connection request was rejected by the user."
+                    : `Failed to connect to MetaMask. Please try again. (${error.message || ""})`;
+                throw new Error(message);
             }
         } else {
             alert("MetaMask is not installed. Please install it to use this feature.");
