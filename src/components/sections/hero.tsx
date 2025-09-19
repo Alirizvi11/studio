@@ -17,7 +17,7 @@ const HeroSection = () => {
             Secure, Verifiable, and Instant Patient Record Verification on the Blockchain.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/dashboard">
+            <Link href="/login">
               <Button size="lg">
                 <ShieldCheck className="mr-2 h-5 w-5"/>
                 Launch Verification Demo
