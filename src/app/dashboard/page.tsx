@@ -209,13 +209,12 @@ const DashboardPage = () => {
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-
-    // We create a new instance for file scanning. It does not need a DOM element.
-    const fileScanner = new Html5Qrcode(/* verbose= */ true);
     
     setVerificationResult(null); // Clear previous results
 
     try {
+        // Correct initialization for file scanning - it does not need a DOM element.
+        const fileScanner = new Html5Qrcode({ verbose: true });
         const decodedText = await fileScanner.scanFile(file, /* showImage= */ false);
         onScanSuccess(decodedText);
     } catch (err) {
@@ -507,5 +506,6 @@ const DashboardPage = () => {
 
 export default DashboardPage;
 
+    
     
     
