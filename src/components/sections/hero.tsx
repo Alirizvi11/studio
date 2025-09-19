@@ -11,7 +11,10 @@ const HeroSection = () => {
 
   useEffect(() => {
     const handleMouseMove = (event: MouseEvent) => {
-      setMousePosition({ x: event.clientX, y: event.clientY });
+      // Normalize position to center of the screen
+      const x = (event.clientX - window.innerWidth / 2) / window.innerWidth;
+      const y = (event.clientY - window.innerHeight / 2) / window.innerHeight;
+      setMousePosition({ x, y });
     };
 
     window.addEventListener('mousemove', handleMouseMove);
@@ -48,13 +51,19 @@ const HeroSection = () => {
                     </div>
                 </div>
 
-                <div className="relative h-[400px] md:h-full w-full max-w-lg mx-auto md:mx-0 flex items-center justify-center">
+                <div className="relative h-[400px] md:h-[500px] w-full max-w-lg mx-auto md:mx-0 flex items-center justify-center [perspective:800px]">
                     <div
-                        className="interactive-orb"
+                        className="galaxy-container"
                         style={{
-                          transform: `translate(-50%, -50%) translate(${mousePosition.x * 0.1}px, ${mousePosition.y * 0.1}px)`
+                          transform: `rotateX(${-mousePosition.y * 20}deg) rotateY(${mousePosition.x * 20}deg)`
                         }}
-                    ></div>
+                    >
+                        <div className="galaxy-stars"></div>
+                        <div className="galaxy-core"></div>
+                        <div className="galaxy-arm"></div>
+                        <div className="galaxy-arm"></div>
+                        <div className="galaxy-arm"></div>
+                    </div>
                 </div>
 
             </div>

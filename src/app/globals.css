@@ -42,7 +42,7 @@
     --popover-foreground: 210 40% 98%;
     --primary: 174 100% 72%;
     --primary-foreground: 174 100% 10%;
-    --secondary: 275 69% 61%;
+    _secondary: 275 69% 61%;
     --secondary-foreground: 210 40% 98%;
     --muted: 238 25% 25%;
     --muted-foreground: 238 10% 60%;
@@ -78,9 +78,71 @@
     background-image: linear-gradient(to right, hsl(var(--border) / 0.4) 1px, transparent 1px), linear-gradient(to bottom, hsl(var(--border) / 0.4) 1px, transparent 1px);
     background-size: 3rem 3rem;
   }
-  .interactive-orb {
-    @apply absolute top-1/2 left-1/2 w-96 h-96 rounded-full transition-transform duration-200 ease-out;
-    background: radial-gradient(circle, hsl(var(--primary) / 0.2) 0%, hsl(var(--secondary) / 0.1) 40%, transparent 70%);
-    box-shadow: 0 0 120px hsl(var(--primary) / 0.3), 0 0 200px hsl(var(--secondary) / 0.2), inset 0 0 40px hsl(var(--primary) / 0.2);
+
+  .galaxy-container {
+      @apply relative w-full h-full transition-transform duration-300 ease-out;
+      transform-style: preserve-3d;
   }
+
+  .galaxy-core {
+      @apply absolute top-1/2 left-1/2 w-16 h-16 -translate-x-1/2 -translate-y-1/2 rounded-full;
+      background: radial-gradient(circle, hsl(var(--primary) / 0.8) 0%, hsl(var(--primary) / 0.2) 60%, transparent 100%);
+      box-shadow: 0 0 20px hsl(var(--primary) / 0.5), 0 0 40px hsl(var(--primary) / 0.3), inset 0 0 10px hsl(var(--primary));
+      animation: pulse-core 4s infinite ease-in-out;
+  }
+
+  .galaxy-arm {
+      @apply absolute top-1/2 left-1/2 w-[250px] h-[250px] border-[2px] border-transparent rounded-full;
+      border-top-color: hsl(var(--secondary) / 0.5);
+      animation: rotate-galaxy 10s linear infinite;
+  }
+
+  .galaxy-arm:nth-child(3) {
+      animation-delay: -3.3s;
+      transform: rotate(120deg);
+  }
+  .galaxy-arm:nth-child(4) {
+      animation-delay: -6.6s;
+      transform: rotate(240deg);
+  }
+  
+  .galaxy-arm::before {
+      content: '';
+      @apply absolute w-full h-full rounded-full opacity-50;
+      background: radial-gradient(circle at 70% 0, hsl(var(--secondary)) 0%, transparent 40%);
+      animation: rotate-galaxy 15s linear infinite;
+      animation-delay: inherit;
+  }
+
+  .galaxy-stars {
+      @apply w-full h-full absolute top-0 left-0 rounded-full;
+      background: transparent;
+      box-shadow: 
+          /* A few large, bright "stars" */
+          20px 50px 2px hsl(var(--primary) / 0.8),
+          -70px 180px 3px hsl(var(--secondary) / 0.9),
+          150px -100px 2px hsl(var(--primary) / 0.7),
+          
+          /* A field of smaller, dimmer "stars" */
+          100px 200px 1px hsl(var(--foreground) / 0.5),
+          -150px -50px 1px hsl(var(--foreground) / 0.4),
+          200px 10px 0px hsl(var(--foreground) / 0.6),
+          -20px -150px 1px hsl(var(--foreground) / 0.5);
+      animation: rotate-stars 60s linear infinite;
+  }
+}
+
+@keyframes pulse-core {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 20px hsl(var(--primary) / 0.5), 0 0 40px hsl(var(--primary) / 0.3), inset 0 0 10px hsl(var(--primary));}
+    50% { transform: translate(-50%, -50%) scale(1.1); box-shadow: 0 0 30px hsl(var(--primary) / 0.7), 0 0 60px hsl(var(--primary) / 0.5), inset 0 0 15px hsl(var(--primary));}
+}
+
+@keyframes rotate-galaxy {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes rotate-stars {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(-360deg); }
 }
