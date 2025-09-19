@@ -11,7 +11,7 @@ const Footer = () => {
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
             <Logo className="h-8 w-8 text-primary" />
-            <span className="font-bold text-lg text-primary-foreground">MedLedger</span>
+            <span className="font-bold text-lg text-foreground">MedLedger</span>
           </div>
           <p className="text-sm text-muted-foreground">
             &copy; {year} MedLedger by Ali Rizvi. All rights reserved.
