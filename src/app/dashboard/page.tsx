@@ -205,7 +205,7 @@ const DashboardPage = () => {
             </p>
           </div>
 
-          <Card className="bg-card/50 backdrop-blur-lg border-primary/20 shadow-xl mb-16">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <ShieldCheck />
@@ -264,7 +264,7 @@ const DashboardPage = () => {
           
           {role === 'admin' && (
             <>
-              <div className="text-center space-y-4 mb-16">
+              <div className="text-center space-y-4 my-16">
                 <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
                   Management Portal
                 </h2>

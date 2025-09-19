@@ -44,7 +44,7 @@ export default function LoginPage() {
 
   const handleAdminEmailLogin = () => {
     setIsLoading(true);
-    if (adminEmail === 'alirizvi9936@gmail.com' && adminPassword === 'Myworld@4444') {
+    if (adminEmail === 'admin@medledger.io' && adminPassword === 'password') {
       setRole('admin', true);
       toast({ title: "Admin Login Successful", description: "Welcome back, Admin!" });
       router.push('/dashboard');
@@ -63,7 +63,7 @@ export default function LoginPage() {
           toast({ title: "Admin Wallet Connected", description: "Welcome back, Admin!" });
           router.push('/dashboard');
       } else {
-          // This case should be handled by the error thrown from connectWallet
+          // This case is handled by the error thrown from connectWallet
       }
     } catch (error: any) {
         toast({ variant: 'destructive', title: "Access Denied", description: error.message });
@@ -94,7 +94,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
+    <div className="flex items-center justify-center min-h-screen bg-grid-white/[0.07] p-4">
       <Tabs defaultValue="user" className="w-full max-w-md">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="user">User Login</TabsTrigger>
@@ -120,7 +120,7 @@ export default function LoginPage() {
                   <span className="w-full border-t" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background px-2 text-muted-foreground">
+                  <span className="bg-card px-2 text-muted-foreground">
                     Or continue with
                   </span>
                 </div>
@@ -187,7 +187,7 @@ export default function LoginPage() {
                   <span className="w-full border-t" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background px-2 text-muted-foreground">
+                  <span className="bg-card px-2 text-muted-foreground">
                     Or connect as admin
                   </span>
                 </div>

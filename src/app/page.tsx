@@ -7,6 +7,7 @@ import {Button} from "@/components/ui/button";
 import Link from "next/link";
 import {ShieldCheck} from "lucide-react";
 import ContactForm from "@/components/sections/contact";
+import ShootingStars from "@/components/layout/shooting-stars";
 
 export default function Home() {
   return (
@@ -14,6 +15,7 @@ export default function Home() {
       <Header />
       <main className="flex-1">
         <div className="absolute top-0 left-0 w-full h-full -z-10 overflow-hidden">
+          <ShootingStars />
           <div className="absolute inset-0 bg-grid-white/[0.07] [mask-image:linear-gradient(to_bottom,white_10%,transparent_90%)]"></div>
           <div 
             className="absolute -top-1/4 -left-1/4 w-1/2 h-1/2 rounded-full bg-primary/10 blur-3xl animate-pulse"
