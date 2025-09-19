@@ -211,7 +211,7 @@ const DashboardPage = () => {
     if (!file) return;
 
     // We create a new instance for file scanning. It does not need a DOM element.
-    const fileScanner = new Html5Qrcode(/* verbose= */ false);
+    const fileScanner = new Html5Qrcode({ verbose: false });
     
     setVerificationResult(null); // Clear previous results
 
