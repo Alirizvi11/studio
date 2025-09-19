@@ -9,8 +9,8 @@ const ShootingStars = () => {
         const generateStars = () => {
             const newStars = Array.from({ length: 15 }, (_, i) => {
                 const style = {
-                    top: `${Math.random() * 100}%`,
                     left: `${Math.random() * 100}%`,
+                    top: `${Math.random() * 100}%`,
                     animationDelay: `${Math.random() * 5}s`,
                     animationDuration: `${2 + Math.random() * 3}s`,
                 };
