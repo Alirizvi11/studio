@@ -15,9 +15,10 @@ export default function Home() {
         <div className="absolute top-0 left-0 w-full h-full -z-10">
           <div className="absolute inset-0 bg-grid-white/[0.07] [mask-image:linear-gradient(to_bottom,white_10%,transparent_90%)]"></div>
           <div 
-            className="absolute top-0 left-0 w-full h-[100vh] bg-cover bg-no-repeat bg-center"
+            className="absolute top-0 left-0 w-full h-[100vh] bg-cover bg-no-repeat bg-center animate-gradient-xy"
             style={{
               backgroundImage: 'radial-gradient(ellipse 80% 80% at 50% -20%, hsl(var(--background)), transparent), radial-gradient(ellipse 50% 50% at 50% 120%, hsl(var(--accent) / 0.3), transparent)',
+              backgroundSize: '400% 400%',
             }}
           ></div>
         </div>

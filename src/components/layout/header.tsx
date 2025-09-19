@@ -51,7 +51,7 @@ const Header = () => {
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2 font-bold text-lg">
           <Logo className="h-8 w-8 text-primary" />
-          <span className="text-primary-foreground">MedLedger</span>
+          <span className="font-bold text-lg">MedLedger</span>
         </Link>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
           {navItems.map((item) => (
