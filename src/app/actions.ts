@@ -86,8 +86,14 @@ export async function registerMedicine(
     });
 
     if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ error: 'Registration failed with status ' + response.status }));
-        throw new Error(errorData.error || `HTTP ${response.status}: Registration failed`);
+        let errorBody = await response.text();
+        try {
+            const errorJson = JSON.parse(errorBody);
+            errorBody = errorJson.error || errorBody;
+        } catch {
+            // It's not JSON, use the raw text
+        }
+        throw new Error(errorBody || `HTTP ${response.status}: Registration failed`);
     }
 
     const data = await response.json();
@@ -143,8 +149,14 @@ export async function lookupMedicine(
     const response = await fetch(url);
 
     if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ error: 'Search failed' }));
-        throw new Error(errorData.error || `HTTP ${response.status}: Medicine not found`);
+        let errorBody = await response.text();
+        try {
+            const errorJson = JSON.parse(errorBody);
+            errorBody = errorJson.error || errorBody;
+        } catch {
+            // It's not JSON, use the raw text
+        }
+        throw new Error(errorBody || `HTTP ${response.status}: Medicine not found`);
     }
 
     const data = await response.json();
@@ -208,8 +220,14 @@ export async function registerOrgan(
     });
 
     if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ error: 'Registration failed' }));
-        throw new Error(errorData.error || `HTTP ${response.status}: Registration failed`);
+        let errorBody = await response.text();
+        try {
+            const errorJson = JSON.parse(errorBody);
+            errorBody = errorJson.error || errorBody;
+        } catch {
+            // It's not JSON, use the raw text
+        }
+        throw new Error(errorBody || `HTTP ${response.status}: Registration failed`);
     }
 
     const data = await response.json();
@@ -257,8 +275,14 @@ export async function lookupOrgan(
     const response = await fetch(url);
 
     if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ error: 'Search failed' }));
-        throw new Error(errorData.error || `HTTP ${response.status}: Organ not found`);
+        let errorBody = await response.text();
+        try {
+            const errorJson = JSON.parse(errorBody);
+            errorBody = errorJson.error || errorBody;
+        } catch {
+            // It's not JSON, use the raw text
+        }
+        throw new Error(errorBody || `HTTP ${response.status}: Organ not found`);
     }
 
     const data = await response.json();
@@ -315,8 +339,14 @@ export async function registerDonor(
     });
 
     if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ error: 'Registration failed' }));
-        throw new Error(errorData.error || `HTTP ${response.status}: Registration failed`);
+        let errorBody = await response.text();
+        try {
+            const errorJson = JSON.parse(errorBody);
+            errorBody = errorJson.error || errorBody;
+        } catch {
+            // It's not JSON, use the raw text
+        }
+        throw new Error(errorBody || `HTTP ${response.status}: Registration failed`);
     }
 
     const data = await response.json();
@@ -364,8 +394,14 @@ export async function lookupDonor(
     const response = await fetch(url);
 
     if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ error: 'Search failed' }));
-        throw new Error(errorData.error || `HTTP ${response.status}: Donor not found`);
+        let errorBody = await response.text();
+        try {
+            const errorJson = JSON.parse(errorBody);
+            errorBody = errorJson.error || errorBody;
+        } catch {
+            // It's not JSON, use the raw text
+        }
+        throw new Error(errorBody || `HTTP ${response.status}: Donor not found`);
     }
 
     const data = await response.json();
