@@ -7,7 +7,7 @@ const ShootingStars = () => {
 
     useEffect(() => {
         const generateStars = () => {
-            const newStars = Array.from({ length: 15 }, (_, i) => {
+            const newStars = Array.from({ length: 25 }, (_, i) => {
                 const style = {
                     left: `${Math.random() * 100}%`,
                     top: `${Math.random() * 100}%`,
