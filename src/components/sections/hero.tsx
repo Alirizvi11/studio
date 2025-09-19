@@ -4,14 +4,12 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowDown, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 
 const HeroSection = () => {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const handleMouseMove = (event: MouseEvent) => {
-      // Normalize position to center of the screen
       const x = (event.clientX - window.innerWidth / 2) / window.innerWidth;
       const y = (event.clientY - window.innerHeight / 2) / window.innerHeight;
       setMousePosition({ x, y });
@@ -51,11 +49,11 @@ const HeroSection = () => {
                     </div>
                 </div>
 
-                <div className="relative h-[300px] md:h-[400px] w-full max-w-md mx-auto md:mx-0 flex items-center justify-center [perspective:800px]">
+                <div className="relative h-[250px] md:h-[350px] w-full max-w-sm mx-auto md:mx-0 flex items-center justify-center [perspective:800px]">
                     <div
                         className="galaxy-container"
                         style={{
-                          transform: `rotateX(${-mousePosition.y * 20}deg) rotateY(${mousePosition.x * 20}deg)`
+                          transform: `rotateX(${-mousePosition.y * 15}deg) rotateY(${mousePosition.x * 15}deg)`
                         }}
                     >
                         <div className="galaxy-stars"></div>

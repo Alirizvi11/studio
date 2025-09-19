@@ -92,7 +92,7 @@
   }
 
   .galaxy-arm {
-      @apply absolute top-1/2 left-1/2 w-[200px] h-[200px] border-[2px] border-transparent rounded-full;
+      @apply absolute top-1/2 left-1/2 w-[150px] h-[150px] border-[1px] border-transparent rounded-full;
       border-top-color: hsl(var(--secondary) / 0.5);
       animation: rotate-galaxy 10s linear infinite;
   }
@@ -118,15 +118,25 @@
       @apply w-full h-full absolute top-0 left-0 rounded-full;
       background: transparent;
       box-shadow: 
-          10px 30px 1px hsl(var(--primary) / 0.8),
-          -50px 120px 2px hsl(var(--secondary) / 0.9),
-          100px -80px 1px hsl(var(--primary) / 0.7),
-          80px 150px 1px hsl(var(--foreground) / 0.5),
-          -100px -30px 1px hsl(var(--foreground) / 0.4),
-          150px 5px 0px hsl(var(--foreground) / 0.6),
-          -10px -100px 1px hsl(var(--foreground) / 0.5);
+          5px 15px 1px hsl(var(--primary) / 0.8),
+          -25px 60px 1px hsl(var(--secondary) / 0.9),
+          50px -40px 0px hsl(var(--primary) / 0.7),
+          40px 75px 1px hsl(var(--foreground) / 0.5),
+          -50px -15px 0px hsl(var(--foreground) / 0.4),
+          75px 2px 0px hsl(var(--foreground) / 0.6),
+          -5px -50px 1px hsl(var(--foreground) / 0.5);
       animation: rotate-stars 60s linear infinite;
   }
+
+  .shooting-star {
+    position: absolute;
+    height: 2px;
+    background: linear-gradient(-45deg, hsl(var(--primary) / 0.8), rgba(0, 0, 255, 0));
+    border-radius: 999px;
+    filter: drop-shadow(0 0 6px hsl(var(--primary) / 0.5));
+    animation: tail 3s ease-in-out infinite, shooting 3s ease-in-out infinite;
+  }
+
 }
 
 @keyframes pulse-core {
@@ -142,4 +152,25 @@
 @keyframes rotate-stars {
     from { transform: rotate(0deg); }
     to { transform: rotate(-360deg); }
+}
+
+@keyframes tail {
+  0% {
+    width: 0;
+  }
+  30% {
+    width: 100px;
+  }
+  100% {
+    width: 0;
+  }
+}
+
+@keyframes shooting {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(calc(100vw + 200px));
+  }
 }
