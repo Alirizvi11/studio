@@ -51,7 +51,7 @@ const VerificationResultDisplay = ({ result }: { result: VerificationResult | nu
             <Loader className="h-8 w-8 text-primary animate-spin" />
             <AlertTitle className="text-xl">Verifying Record...</AlertTitle>
             <AlertDescription>
-              Checking the integrity and authenticity of the record on the blockchain.
+              Checking the integrity and authenticity of the record on the blockchain. This might take a moment.
             </AlertDescription>
             <Progress value={50} className="w-full mt-4" />
           </>
@@ -186,7 +186,7 @@ const DashboardPage = () => {
         toast({ title: "Verification Successful", description: "Record is authentic." });
     } else {
         setVerificationResult({ status: 'error', data: null, message: result.message });
-        toast({ variant: 'destructive', title: "Verification Failed", description: "Record could not be authenticated." });
+        toast({ variant: 'destructive', title: "Verification Failed", description: result.message });
     }
     setIsVerifying(false);
   };
@@ -483,7 +483,7 @@ const DashboardPage = () => {
           )}
 
 
-            <div className="text-center">
+            <div className="text-center mt-24">
                 <h3 className="text-2xl font-bold mb-4">How it Works</h3>
                 <div className="grid md:grid-cols-3 gap-8 text-left">
                     <Card>
@@ -521,3 +521,5 @@ const DashboardPage = () => {
 };
 
 export default DashboardPage;
+
+    

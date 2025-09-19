@@ -152,11 +152,11 @@ export async function lookupMedicine(
         let errorBody = await response.text();
         try {
             const errorJson = JSON.parse(errorBody);
-            errorBody = errorJson.error || errorBody;
+            errorBody = errorJson.error || `Failed to fetch from ${url}. Status: ${response.status}`;
         } catch {
-            // It's not JSON, use the raw text
+            // Not JSON
         }
-        throw new Error(errorBody || `HTTP ${response.status}: Medicine not found`);
+        throw new Error(errorBody);
     }
 
     const data = await response.json();
@@ -175,8 +175,11 @@ export async function lookupMedicine(
     };
   } catch (error: any) {
     console.error("Medicine Lookup Error:", error);
+    const errorMessage = error.message.includes('fetch failed') 
+        ? 'Could not connect to the MedLedger service. Please try again later.'
+        : error.message;
     return {
-      message: error.message || "An unexpected error occurred during lookup.",
+      message: errorMessage || "An unexpected error occurred during lookup.",
       type: "error",
     };
   }
@@ -223,11 +226,11 @@ export async function registerOrgan(
         let errorBody = await response.text();
         try {
             const errorJson = JSON.parse(errorBody);
-            errorBody = errorJson.error || errorBody;
+            errorBody = errorJson.error || `Failed to fetch from the organ registration endpoint. Status: ${response.status}`;
         } catch {
-            // It's not JSON, use the raw text
+            // Not JSON
         }
-        throw new Error(errorBody || `HTTP ${response.status}: Registration failed`);
+        throw new Error(errorBody);
     }
 
     const data = await response.json();
@@ -278,11 +281,11 @@ export async function lookupOrgan(
         let errorBody = await response.text();
         try {
             const errorJson = JSON.parse(errorBody);
-            errorBody = errorJson.error || errorBody;
+            errorBody = errorJson.error || `Failed to fetch from ${url}. Status: ${response.status}`;
         } catch {
-            // It's not JSON, use the raw text
+           // Not JSON
         }
-        throw new Error(errorBody || `HTTP ${response.status}: Organ not found`);
+        throw new Error(errorBody);
     }
 
     const data = await response.json();
@@ -342,11 +345,11 @@ export async function registerDonor(
         let errorBody = await response.text();
         try {
             const errorJson = JSON.parse(errorBody);
-            errorBody = errorJson.error || errorBody;
+            errorBody = errorJson.error || `Failed to fetch from the donor registration endpoint. Status: ${response.status}`;
         } catch {
-            // It's not JSON, use the raw text
+           // Not JSON
         }
-        throw new Error(errorBody || `HTTP ${response.status}: Registration failed`);
+        throw new Error(errorBody);
     }
 
     const data = await response.json();
@@ -397,11 +400,11 @@ export async function lookupDonor(
         let errorBody = await response.text();
         try {
             const errorJson = JSON.parse(errorBody);
-            errorBody = errorJson.error || errorBody;
+            errorBody = errorJson.error || `Failed to fetch from ${url}. Status: ${response.status}`;
         } catch {
-            // It's not JSON, use the raw text
+            // Not JSON
         }
-        throw new Error(errorBody || `HTTP ${response.status}: Donor not found`);
+        throw new Error(errorBody);
     }
 
     const data = await response.json();
@@ -419,3 +422,5 @@ export async function lookupDonor(
     };
   }
 }
+
+    
