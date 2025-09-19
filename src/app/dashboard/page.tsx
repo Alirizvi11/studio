@@ -128,13 +128,7 @@ const DashboardPage = () => {
 
   const getHtml5QrCodeInstance = () => {
     if (!html5QrCodeRef.current) {
-        // A dummy div is created to initialize the scanner instance
-        // This is safe to do because it's not visible and doesn't interfere with the DOM
-        let dummyDiv = document.createElement('div');
-        dummyDiv.id = 'html5-qrcode-dummy-element';
-        dummyDiv.style.display = 'none';
-        document.body.appendChild(dummyDiv);
-        html5QrCodeRef.current = new Html5Qrcode('html5-qrcode-dummy-element', { verbose: false });
+        html5QrCodeRef.current = new Html5Qrcode(qrReaderId, { verbose: false });
     }
     return html5QrCodeRef.current;
   }
@@ -144,10 +138,6 @@ const DashboardPage = () => {
     return () => {
       if (html5QrCodeRef.current?.isScanning) {
         html5QrCodeRef.current.stop().catch(err => console.error("Failed to stop QR scanner on unmount.", err));
-      }
-      const dummyElement = document.getElementById('html5-qrcode-dummy-element');
-      if (dummyElement) {
-        dummyElement.remove();
       }
     };
   }, []);
@@ -160,10 +150,10 @@ const DashboardPage = () => {
             extractedCid = url.pathname.split('/ipfs/')[1];
         }
     } catch (_) {
-        // Not a valid URL, assume it's a CID
+        // Not a valid URL, assume it's a CID or batch number
     }
 
-    toast({ title: "QR Code Scanned!", description: `Found CID: ${extractedCid}` });
+    toast({ title: "QR Code Scanned!", description: `Found value: ${extractedCid}` });
     setCid(extractedCid);
     if (isScanning) {
       stopCameraScan();
@@ -173,7 +163,7 @@ const DashboardPage = () => {
 
   const handleVerify = async (value: string) => {
     if (!value) {
-      toast({ variant: 'destructive', title: "CID is empty", description: "Please enter a CID or scan a QR code." });
+      toast({ variant: 'destructive', title: "Input is empty", description: "Please enter a value or scan a QR code." });
       return;
     }
     setIsVerifying(true);
@@ -192,13 +182,11 @@ const DashboardPage = () => {
   };
   
   const startCameraScan = () => {
-    // We need a visible element for the camera scan
     if (!document.getElementById(qrReaderId)) return;
 
-    const html5QrCode = new Html5Qrcode(qrReaderId, { verbose: false });
-    html5QrCodeRef.current = html5QrCode;
+    const html5QrCode = getHtml5QrCodeInstance();
 
-    setVerificationResult(null); // Clear previous results
+    setVerificationResult(null); 
     setIsScanning(true);
 
     html5QrCode.start(
@@ -227,28 +215,38 @@ const DashboardPage = () => {
     const file = event.target.files?.[0];
     if (!file) return;
     
-    setVerificationResult(null); // Clear previous results
+    setVerificationResult(null);
+
+    // We need a dummy div for file scanning instance if it doesn't exist
+    let dummyDiv = document.getElementById('html5-qrcode-dummy-element-file');
+    if (!dummyDiv) {
+        dummyDiv = document.createElement('div');
+        dummyDiv.id = 'html5-qrcode-dummy-element-file';
+        dummyDiv.style.display = 'none';
+        document.body.appendChild(dummyDiv);
+    }
 
     try {
-        const fileScanner = getHtml5QrCodeInstance();
+        const fileScanner = new Html5Qrcode('html5-qrcode-dummy-element-file', { verbose: false });
         const decodedText = await fileScanner.scanFile(file, false);
         onScanSuccess(decodedText);
+        fileScanner.clear();
     } catch (err) {
         toast({ variant: 'destructive', title: "Scan Failed", description: "Could not find a QR code in the uploaded image." });
         console.error("File scan error:", err);
     }
-    // Reset file input
+    
     if(event.target) event.target.value = '';
   }
 
 
   return (
     <div className="relative min-h-screen">
-      <div className="absolute inset-0 -z-10 h-full w-full bg-background">
+       <div className="absolute inset-0 -z-10 h-full w-full bg-background">
           <div className="twinkling-stars"></div>
       </div>
       <Header />
-       <main className="container mx-auto px-4 md:px-6 py-24 sm:py-32 bg-transparent">
+      <main className="container mx-auto px-4 md:px-6 py-24 sm:py-32 bg-transparent">
         <div className="max-w-5xl mx-auto">
           <div className="text-center space-y-4 mb-16">
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
@@ -278,12 +276,12 @@ const DashboardPage = () => {
                 </TabsList>
                 <TabsContent value="manual" className="pt-6">
                   <div className="space-y-4">
-                    <h3 className="text-lg font-semibold">Manual CID Entry</h3>
-                    <p className="text-sm text-muted-foreground">Enter the record's Content Identifier (CID) directly.</p>
+                    <h3 className="text-lg font-semibold">Manual Entry</h3>
+                    <p className="text-sm text-muted-foreground">Enter the record's Batch Number or Content Identifier (CID).</p>
                     <div className="flex gap-2">
                       <Input
                         type="text"
-                        placeholder="Enter record CID..."
+                        placeholder="Enter Batch Number or CID..."
                         value={cid}
                         onChange={(e) => setCid(e.target.value)}
                         className="text-base"
@@ -491,7 +489,7 @@ const DashboardPage = () => {
                             <CardTitle className="flex items-center gap-3"><QrCode className="text-primary"/> 1. Scan</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-muted-foreground">The process starts by scanning a QR code, which contains a unique Content Identifier (CID) for a patient's medical record.</p>
+                            <p className="text-muted-foreground">The process starts by scanning a QR code, which contains a unique Content Identifier (CID) or batch number for a medical record.</p>
                         </CardContent>
                     </Card>
                      <Card>
@@ -499,7 +497,7 @@ const DashboardPage = () => {
                             <CardTitle className="flex items-center gap-3"><Server className="text-primary"/> 2. Fetch</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-muted-foreground">The CID is used to retrieve the encrypted patient data from the InterPlanetary File System (IPFS), a decentralized storage network.</p>
+                            <p className="text-muted-foreground">The identifier is used to retrieve the encrypted data from the InterPlanetary File System (IPFS), a decentralized storage network.</p>
                         </CardContent>
                     </Card>
                      <Card>
@@ -521,5 +519,3 @@ const DashboardPage = () => {
 };
 
 export default DashboardPage;
-
-    

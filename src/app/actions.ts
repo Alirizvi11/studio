@@ -108,8 +108,11 @@ export async function registerMedicine(
     };
   } catch (error: any) {
     console.error("Medicine Registration Error:", error);
+    const errorMessage = error.message.includes('fetch') 
+        ? 'Could not connect to the MedLedger service. Please try again later.'
+        : error.message;
     return {
-      message: error.message || "An unexpected error occurred during registration.",
+      message: errorMessage || "An unexpected error occurred during registration.",
       type: "error",
     };
   }
@@ -141,6 +144,7 @@ export async function lookupMedicine(
     
   const { query } = validatedFields.data;
   const isCid = query.startsWith('baf') || query.startsWith('Qm');
+  
   const url = isCid
     ? `https://medledger.onrender.com/api/medicine/cid/${query}`
     : `https://medledger.onrender.com/api/medicine/batch/${query}`;
@@ -152,21 +156,19 @@ export async function lookupMedicine(
         let errorBody = await response.text();
         try {
             const errorJson = JSON.parse(errorBody);
-            errorBody = errorJson.error || `Failed to fetch from ${url}. Status: ${response.status}`;
+            errorBody = errorJson.error || `Failed to find record. Status: ${response.status}`;
         } catch {
-            // Not JSON
+             // Not JSON, use the raw text
         }
         throw new Error(errorBody);
     }
 
     const data = await response.json();
-    let finalData = data;
-
-    if (!isCid) {
-       finalData = { ...data.ipfsData, cid: data.cid };
-    } else {
-       finalData = { ...data, cid: query };
-    }
+    
+    // The batch endpoint returns an object with `cid` and `ipfsData`.
+    // The cid endpoint returns the IPFS data directly.
+    // We normalize this to always return a consistent object.
+    const finalData = isCid ? { ...data, cid: query } : { ...data.ipfsData, cid: data.cid };
     
     return {
       message: "Medicine found successfully!",
@@ -175,8 +177,8 @@ export async function lookupMedicine(
     };
   } catch (error: any) {
     console.error("Medicine Lookup Error:", error);
-    const errorMessage = error.message.includes('fetch failed') 
-        ? 'Could not connect to the MedLedger service. Please try again later.'
+    const errorMessage = error.message.includes('fetch') 
+        ? 'Could not connect to the MedLedger service. The service may be starting up. Please try again in a moment.'
         : error.message;
     return {
       message: errorMessage || "An unexpected error occurred during lookup.",
@@ -240,8 +242,11 @@ export async function registerOrgan(
       data: data
     };
   } catch (error: any) {
+    const errorMessage = error.message.includes('fetch') 
+        ? 'Could not connect to the MedLedger service. Please try again later.'
+        : error.message;
     return {
-      message: error.message || "An unexpected error occurred.",
+      message: errorMessage || "An unexpected error occurred.",
       type: "error",
     };
   }
@@ -297,8 +302,11 @@ export async function lookupOrgan(
     };
   } catch (error: any) {
     console.error("Organ Lookup Error:", error);
+    const errorMessage = error.message.includes('fetch') 
+        ? 'Could not connect to the MedLedger service. Please try again later.'
+        : error.message;
     return {
-      message: error.message || "An unexpected error occurred during lookup.",
+      message: errorMessage || "An unexpected error occurred during lookup.",
       type: "error",
     };
   }
@@ -359,8 +367,11 @@ export async function registerDonor(
       data: data
     };
   } catch (error: any) {
+    const errorMessage = error.message.includes('fetch') 
+        ? 'Could not connect to the MedLedger service. Please try again later.'
+        : error.message;
     return {
-      message: error.message || "An unexpected error occurred.",
+      message: errorMessage || "An unexpected error occurred.",
       type: "error",
     };
   }
@@ -416,11 +427,12 @@ export async function lookupDonor(
     };
   } catch (error: any) {
     console.error("Donor Lookup Error:", error);
+    const errorMessage = error.message.includes('fetch') 
+        ? 'Could not connect to the MedLedger service. Please try again later.'
+        : error.message;
     return {
-      message: error.message || "An unexpected error occurred during lookup.",
+      message: errorMessage || "An unexpected error occurred during lookup.",
       type: "error",
     };
   }
 }
-
-    
