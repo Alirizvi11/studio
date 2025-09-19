@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { useToast } from "@/hooks/use-toast";
-import Header from '@/components/layout/header';
+import Header, { useUserRole } from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -103,6 +103,7 @@ const VerificationResultDisplay = ({ result }: { result: VerificationResult | nu
 
 const DashboardPage = () => {
   const { toast } = useToast();
+  const { role } = useUserRole();
   const [cid, setCid] = useState('');
   const [verificationResult, setVerificationResult] = useState<VerificationResult | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -249,150 +250,155 @@ const DashboardPage = () => {
 
             </CardContent>
           </Card>
+          
+          {role === 'admin' && (
+            <>
+              <div className="text-center space-y-4 mb-16">
+                <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
+                  Management Portal
+                </h2>
+                <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                  Register and look up various assets on the blockchain, from medicines to organ donations.
+                </p>
+              </div>
 
-           <div className="text-center space-y-4 mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
-              Management Portal
-            </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Register and look up various assets on the blockchain, from medicines to organ donations.
-            </p>
-          </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+                        <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                            <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                              <Pill className="h-6 w-6 text-primary" />
+                            </div>
+                            <CardTitle>Register Medicine</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-muted-foreground">Add a new medicine to the decentralized ledger.</p>
+                        </CardContent>
+                    </Card>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[600px]">
+                    <DialogHeader>
+                      <DialogTitle>Register New Medicine</DialogTitle>
+                    </DialogHeader>
+                    <RegisterMedicineForm />
+                  </DialogContent>
+                </Dialog>
 
-           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-            <Dialog>
-              <DialogTrigger asChild>
-                <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
-                    <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                        <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
-                          <Pill className="h-6 w-6 text-primary" />
-                        </div>
-                        <CardTitle>Register Medicine</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-muted-foreground">Add a new medicine to the decentralized ledger.</p>
-                    </CardContent>
-                </Card>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[600px]">
-                <DialogHeader>
-                  <DialogTitle>Register New Medicine</DialogTitle>
-                </DialogHeader>
-                <RegisterMedicineForm />
-              </DialogContent>
-            </Dialog>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+                      <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                          <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                            <Search className="h-6 w-6 text-primary" />
+                          </div>
+                          <CardTitle>Medicine Lookup</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                          <p className="text-muted-foreground">Find a medicine on the ledger by batch or CID.</p>
+                      </CardContent>
+                    </Card>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[600px]">
+                    <DialogHeader>
+                      <DialogTitle>Medicine Lookup</DialogTitle>
+                    </DialogHeader>
+                    <MedicineLookupForm />
+                  </DialogContent>
+                </Dialog>
+                
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+                      <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                          <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                            <Heart className="h-6 w-6 text-primary" />
+                          </div>
+                          <CardTitle>Register Organ</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-muted-foreground">Add an organ for donation to the ledger.</p>
+                      </CardContent>
+                    </Card>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[600px]">
+                    <DialogHeader>
+                      <DialogTitle>Register New Organ</DialogTitle>
+                    </DialogHeader>
+                    <RegisterOrganForm />
+                  </DialogContent>
+                </Dialog>
 
-            <Dialog>
-              <DialogTrigger asChild>
-                <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
-                  <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                      <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
-                        <Search className="h-6 w-6 text-primary" />
-                      </div>
-                      <CardTitle>Medicine Lookup</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                      <p className="text-muted-foreground">Find a medicine on the ledger by batch or CID.</p>
-                  </CardContent>
-                </Card>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[600px]">
-                <DialogHeader>
-                  <DialogTitle>Medicine Lookup</DialogTitle>
-                </DialogHeader>
-                <MedicineLookupForm />
-              </DialogContent>
-            </Dialog>
-            
-            <Dialog>
-              <DialogTrigger asChild>
-                <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
-                  <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                      <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
-                        <Heart className="h-6 w-6 text-primary" />
-                      </div>
-                      <CardTitle>Register Organ</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground">Add an organ for donation to the ledger.</p>
-                  </CardContent>
-                </Card>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[600px]">
-                <DialogHeader>
-                  <DialogTitle>Register New Organ</DialogTitle>
-                </DialogHeader>
-                <RegisterOrganForm />
-              </DialogContent>
-            </Dialog>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+                      <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                          <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                            <Stethoscope className="h-6 w-6 text-primary" />
+                          </div>
+                          <CardTitle>Organ Lookup</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                          <p className="text-muted-foreground">Look up an organ by the donor's ID.</p>
+                      </CardContent>
+                    </Card>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[600px]">
+                    <DialogHeader>
+                      <DialogTitle>Organ Lookup</DialogTitle>
+                    </DialogHeader>
+                    <OrganLookupForm />
+                  </DialogContent>
+                </Dialog>
 
-            <Dialog>
-              <DialogTrigger asChild>
-                <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
-                  <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                      <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
-                        <Stethoscope className="h-6 w-6 text-primary" />
-                      </div>
-                      <CardTitle>Organ Lookup</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                      <p className="text-muted-foreground">Look up an organ by the donor's ID.</p>
-                  </CardContent>
-                </Card>
-              </DialogTrigger>
-               <DialogContent className="sm:max-w-[600px]">
-                <DialogHeader>
-                  <DialogTitle>Organ Lookup</DialogTitle>
-                </DialogHeader>
-                <OrganLookupForm />
-              </DialogContent>
-            </Dialog>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+                      <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                          <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                            <User className="h-6 w-6 text-primary" />
+                          </div>
+                          <CardTitle>Register Donor</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                          <p className="text-muted-foreground">Register a new organ donor on the ledger.</p>
+                      </CardContent>
+                    </Card>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[600px]">
+                    <DialogHeader>
+                      <DialogTitle>Register New Donor</DialogTitle>
+                    </DialogHeader>
+                    <RegisterDonorForm />
+                  </DialogContent>
+                </Dialog>
 
-            <Dialog>
-              <DialogTrigger asChild>
-                <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
-                  <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                      <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
-                        <User className="h-6 w-6 text-primary" />
-                      </div>
-                      <CardTitle>Register Donor</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                      <p className="text-muted-foreground">Register a new organ donor on the ledger.</p>
-                  </CardContent>
-                </Card>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[600px]">
-                <DialogHeader>
-                  <DialogTitle>Register New Donor</DialogTitle>
-                </DialogHeader>
-                <RegisterDonorForm />
-              </DialogContent>
-            </Dialog>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
+                      <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                          <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
+                            <UserCheck className="h-6 w-6 text-primary" />
+                          </div>
+                          <CardTitle>Donor Lookup</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                          <p className="text-muted-foreground">Look up a donor's record on the ledger.</p>
+                      </CardContent>
+                    </Card>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[600px]">
+                    <DialogHeader>
+                      <DialogTitle>Donor Lookup</DialogTitle>
+                    </DialogHeader>
+                    <DonorLookupForm />
+                  </DialogContent>
+                </Dialog>
 
-            <Dialog>
-              <DialogTrigger asChild>
-                <Card className="hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer">
-                  <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                      <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
-                        <UserCheck className="h-6 w-6 text-primary" />
-                      </div>
-                      <CardTitle>Donor Lookup</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                      <p className="text-muted-foreground">Look up a donor's record on the ledger.</p>
-                  </CardContent>
-                </Card>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[600px]">
-                <DialogHeader>
-                  <DialogTitle>Donor Lookup</DialogTitle>
-                </DialogHeader>
-                <DonorLookupForm />
-              </DialogContent>
-            </Dialog>
+              </div>
+            </>
+          )}
 
-          </div>
 
             <div className="text-center">
                 <h3 className="text-2xl font-bold mb-4">How it Works</h3>
@@ -432,5 +438,3 @@ const DashboardPage = () => {
 };
 
 export default DashboardPage;
-
-    

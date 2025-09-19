@@ -7,9 +7,91 @@ import { Logo } from "@/components/ui/logo";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, User } from "lucide-react";
 
+// In a real app, this would come from a secure backend
+const ADMIN_WALLET_ADDRESS = "0xYourAdminWalletAddressHere".toLowerCase(); // Replace with a real admin wallet address for testing
+
+type UserRole = "admin" | "user";
+
+export const useUserRole = () => {
+  const [walletAddress, setWalletAddress] = React.useState<string | null>(null);
+  const [role, setRole] = React.useState<UserRole>("user");
+
+  React.useEffect(() => {
+    const checkWallet = async () => {
+      if (window.ethereum) {
+        try {
+          const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+          if (accounts.length > 0) {
+            const address = accounts[0].toLowerCase();
+            setWalletAddress(address);
+            if (address === ADMIN_WALLET_ADDRESS) {
+              setRole("admin");
+            } else {
+              setRole("user");
+            }
+          }
+        } catch (error) {
+          console.error("Error checking for existing wallet connection", error);
+        }
+      }
+    };
+    checkWallet();
+
+    const handleAccountsChanged = (accounts: string[]) => {
+      if (accounts.length > 0) {
+        const address = accounts[0].toLowerCase();
+        setWalletAddress(address);
+        if (address === ADMIN_WALLET_ADDRESS) {
+          setRole("admin");
+        } else {
+          setRole("user");
+        }
+      } else {
+        setWalletAddress(null);
+        setRole("user");
+      }
+    };
+
+    if (window.ethereum) {
+      window.ethereum.on('accountsChanged', handleAccountsChanged);
+    }
+    
+    return () => {
+       if (window.ethereum) {
+        window.ethereum.removeListener('accountsChanged', handleAccountsChanged);
+      }
+    }
+
+  }, []);
+
+  const connectWallet = async () => {
+    if (window.ethereum) {
+      try {
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        const address = accounts[0].toLowerCase();
+        setWalletAddress(address);
+        if (address === ADMIN_WALLET_ADDRESS) {
+          setRole("admin");
+        } else {
+          setRole("user");
+        }
+      } catch (error) {
+        console.error("Error connecting to MetaMask", error);
+        alert("Failed to connect wallet.");
+      }
+    } else {
+      alert("MetaMask is not installed. Please install it to use this feature.");
+    }
+  };
+
+  return { walletAddress, role, connectWallet };
+};
+
+
 const Header = () => {
   const [scrolled, setScrolled] = React.useState(false);
-  const [walletAddress, setWalletAddress] = React.useState<string | null>(null);
+  const { walletAddress, connectWallet } = useUserRole();
+
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -18,20 +100,6 @@ const Header = () => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  const connectWallet = async () => {
-    if (window.ethereum) {
-      try {
-        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-        setWalletAddress(accounts[0]);
-      } catch (error) {
-        console.error("Error connecting to MetaMask", error);
-      }
-    } else {
-      alert("MetaMask is not installed. Please install it to use this feature.");
-    }
-  };
-
 
   const navItems = [
     { name: "Features", href: "#features" },
