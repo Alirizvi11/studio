@@ -25,12 +25,21 @@ import { RegisterOrganForm } from '@/components/dashboard/register-organ-form';
 import { RegisterDonorForm } from '@/components/dashboard/register-donor-form';
 import { OrganLookupForm } from '@/components/dashboard/organ-lookup-form';
 import { DonorLookupForm } from '@/components/dashboard/donor-lookup-form';
+import { lookupMedicine } from '@/app/actions';
+import { QRCodeCanvas } from 'qrcode.react';
 
 
-type VerificationStatus = 'idle' | 'scanning' | 'verifying' | 'verified' | 'error';
+type VerificationStatus = 'idle' | 'verifying' | 'verified' | 'error';
+type VerificationResult = {
+  status: VerificationStatus;
+  data: any;
+  message: string;
+};
 
-const CidVerificationResult = ({ cid, status }: { cid: string; status: VerificationStatus }) => {
-  if (status === 'idle' || status === 'scanning') return null;
+const VerificationResultDisplay = ({ result }: { result: VerificationResult | null }) => {
+  if (!result || result.status === 'idle') return null;
+
+  const { status, data, message } = result;
 
   const getStatusContent = () => {
     switch (status) {
@@ -38,7 +47,7 @@ const CidVerificationResult = ({ cid, status }: { cid: string; status: Verificat
         return (
           <>
             <Loader className="h-8 w-8 text-primary animate-spin" />
-            <AlertTitle className="text-xl">Verifying CID...</AlertTitle>
+            <AlertTitle className="text-xl">Verifying Record...</AlertTitle>
             <AlertDescription>
               Checking the integrity and authenticity of the record on the blockchain.
             </AlertDescription>
@@ -50,9 +59,23 @@ const CidVerificationResult = ({ cid, status }: { cid: string; status: Verificat
           <>
             <FileCheck className="h-8 w-8 text-green-500" />
             <AlertTitle className="text-xl">Record Verified!</AlertTitle>
-            <AlertDescription>
-              The patient record with CID <span className="font-mono bg-muted px-1.5 py-0.5 rounded">{cid}</span> is authentic and stored securely on IPFS.
+            <AlertDescription className='text-left break-all'>
+              <p className="mb-2">{message}</p>
+              <div className="bg-muted p-4 rounded-md text-xs space-y-1">
+                <p><strong>Name:</strong> {data.name}</p>
+                <p><strong>Manufacturer:</strong> {data.manufacturer}</p>
+                <p><strong>Batch Number:</strong> {data.batchNumber}</p>
+                <p><strong>Expiry Date:</strong> {data.expiryDate}</p>
+                <p><strong>CID:</strong> {data.cid}</p>
+              </div>
             </AlertDescription>
+            <div className="mt-4 bg-white p-2 rounded-lg inline-block">
+                <QRCodeCanvas
+                    value={`https://gateway.pinata.cloud/ipfs/${data.cid}`}
+                    size={100}
+                    level="M"
+                />
+            </div>
           </>
         );
       case 'error':
@@ -61,7 +84,7 @@ const CidVerificationResult = ({ cid, status }: { cid: string; status: Verificat
             <ShieldAlert className="h-8 w-8 text-destructive" />
             <AlertTitle className="text-xl">Verification Failed!</AlertTitle>
             <AlertDescription>
-              The record with CID <span className="font-mono bg-muted px-1.5 py-0.5 rounded">{cid}</span> could not be verified. It may be tampered with or does not exist on the ledger.
+              {message}
             </AlertDescription>
           </>
         );
@@ -81,7 +104,8 @@ const CidVerificationResult = ({ cid, status }: { cid: string; status: Verificat
 const DashboardPage = () => {
   const { toast } = useToast();
   const [cid, setCid] = useState('');
-  const [verificationStatus, setVerificationStatus] = useState<VerificationStatus>('idle');
+  const [verificationResult, setVerificationResult] = useState<VerificationResult | null>(null);
+  const [isVerifying, setIsVerifying] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
 
@@ -111,10 +135,20 @@ const DashboardPage = () => {
   }, [isScanning]);
 
   const onScanSuccess = (decodedText: string) => {
-    toast({ title: "QR Code Scanned!", description: `Found CID: ${decodedText}` });
-    setCid(decodedText);
+    let extractedCid = decodedText;
+    try {
+        const url = new URL(decodedText);
+        if (url.hostname === 'gateway.pinata.cloud' && url.pathname.startsWith('/ipfs/')) {
+            extractedCid = url.pathname.split('/ipfs/')[1];
+        }
+    } catch (_) {
+        // Not a valid URL, assume it's a CID
+    }
+
+    toast({ title: "QR Code Scanned!", description: `Found CID: ${extractedCid}` });
+    setCid(extractedCid);
     setIsScanning(false);
-    handleVerify(decodedText);
+    handleVerify(extractedCid);
   };
 
   const onScanFailure = (error: any) => {
@@ -126,18 +160,19 @@ const DashboardPage = () => {
       toast({ variant: 'destructive', title: "CID is empty", description: "Please enter a CID or scan a QR code." });
       return;
     }
-    setVerificationStatus('verifying');
+    setIsVerifying(true);
+    setVerificationResult({ status: 'verifying', data: null, message: '' });
     
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    const isSuccess = Math.random() > 0.2; 
-    if (isSuccess) {
-      setVerificationStatus('verified');
-      toast({ title: "Verification Successful", description: "Patient record is authentic." });
+    const result = await lookupMedicine({ query: value });
+
+    if (result.type === "success") {
+        setVerificationResult({ status: 'verified', data: result.data, message: result.message });
+        toast({ title: "Verification Successful", description: "Record is authentic." });
     } else {
-      setVerificationStatus('error');
-      toast({ variant: 'destructive', title: "Verification Failed", description: "Record could not be authenticated." });
+        setVerificationResult({ status: 'error', data: null, message: result.message });
+        toast({ variant: 'destructive', title: "Verification Failed", description: "Record could not be authenticated." });
     }
+    setIsVerifying(false);
   };
   
   const stopScanning = () => {
@@ -180,13 +215,13 @@ const DashboardPage = () => {
                     <div className="flex gap-2">
                       <Input
                         type="text"
-                        placeholder="Enter patient record CID..."
+                        placeholder="Enter record CID..."
                         value={cid}
                         onChange={(e) => setCid(e.target.value)}
                         className="text-base"
                       />
-                      <Button onClick={() => handleVerify(cid)} disabled={verificationStatus === 'verifying'}>
-                        {verificationStatus === 'verifying' ? <Loader className="animate-spin" /> : 'Verify'}
+                      <Button onClick={() => handleVerify(cid)} disabled={isVerifying}>
+                        {isVerifying ? <Loader className="animate-spin" /> : 'Verify'}
                       </Button>
                     </div>
                   </div>
@@ -210,7 +245,7 @@ const DashboardPage = () => {
                 </TabsContent>
               </Tabs>
               
-              <CidVerificationResult cid={cid} status={verificationStatus} />
+              <VerificationResultDisplay result={verificationResult} />
 
             </CardContent>
           </Card>
@@ -397,3 +432,5 @@ const DashboardPage = () => {
 };
 
 export default DashboardPage;
+
+    
