@@ -6,6 +6,7 @@ import Footer from "@/components/layout/footer";
 import {Button} from "@/components/ui/button";
 import Link from "next/link";
 import {ShieldCheck} from "lucide-react";
+import ContactForm from "@/components/sections/contact";
 
 export default function Home() {
   return (
@@ -44,6 +45,7 @@ export default function Home() {
         </section>
 
         <SpiritualSection />
+        <ContactForm />
       </main>
       <Footer />
     </div>

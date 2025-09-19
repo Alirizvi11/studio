@@ -38,6 +38,7 @@ const Header = () => {
     { name: "Demo", href: "#demo" },
     { name: "Admin", href: "/admin" },
     { name: "Mission", href: "#spiritual" },
+    { name: "Contact", href: "#contact" },
   ];
 
   return (
