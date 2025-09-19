@@ -215,6 +215,8 @@ const DashboardPage = () => {
             verbose: false,
         });
     }
+    
+    setVerificationResult(null); // Clear previous results
 
     try {
         const decodedText = await html5QrCodeRef.current.scanFile(file, false);
@@ -224,17 +226,17 @@ const DashboardPage = () => {
         console.error("File scan error:", err);
     }
     // Reset file input
-    event.target.value = '';
+    if(event.target) event.target.value = '';
   }
 
 
   return (
     <div className="relative min-h-screen">
-      <Header />
       <div className="absolute inset-0 -z-10 h-full w-full bg-background">
           <div className="twinkling-stars"></div>
       </div>
-       <main className="container mx-auto px-4 md:px-6 py-24 sm:py-32">
+      <Header />
+       <main className="container mx-auto px-4 md:px-6 py-24 sm:py-32 bg-transparent">
         <div className="max-w-5xl mx-auto">
           <div className="text-center space-y-4 mb-16">
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
