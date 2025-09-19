@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowDown, ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -12,6 +12,12 @@ const Spline = dynamic(() => import('@splinetool/react-spline'), {
 
 
 const HeroSection = () => {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   return (
     <section id="home" className="relative h-screen flex items-center justify-center text-center overflow-hidden">
         <div className="container px-4 md:px-6 z-10 grid md:grid-cols-2 gap-8 items-center">
@@ -38,10 +44,12 @@ const HeroSection = () => {
             </div>
             </div>
             <div className="relative h-[400px] md:h-full w-full">
-                <Spline
-                    scene="https://prod.spline.design/Pua1-aMgl3z4H-J0/scene.splinecode" 
-                    className="absolute inset-0 w-full h-full"
-                />
+                {isMounted && (
+                    <Spline
+                        scene="https://prod.spline.design/Pua1-aMgl3z4H-J0/scene.splinecode" 
+                        className="absolute inset-0 w-full h-full"
+                    />
+                )}
             </div>
         </div>
     </section>
