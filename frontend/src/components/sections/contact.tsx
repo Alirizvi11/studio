@@ -48,7 +48,7 @@ export default function ContactForm() {
     setIsSubmitting(true);
     
     try {
-      const response = await fetch("https://formspree.io/f/f3392b53-245d-4831-9a2b-6fda6a94da41", {
+      const response = await fetch("https://formspree.io/f/mldprrbn", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
