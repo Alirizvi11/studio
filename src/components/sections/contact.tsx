@@ -15,7 +15,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { submitInquiry } from "@/app/actions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import React from "react";
@@ -47,21 +46,33 @@ export default function ContactForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    const result = await submitInquiry(values);
-    setIsSubmitting(false);
-
-    if (result.type === "success") {
-      toast({
-        title: "Inquiry Submitted!",
-        description: result.message,
+    
+    try {
+      const response = await fetch("https://formspree.io/f/f3392b53-245d-4831-9a2b-6fda6a94da41", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(values),
       });
-      form.reset();
-    } else {
+
+      if (response.ok) {
+        toast({
+          title: "Message Sent!",
+          description: "Thank you for reaching out. I'll get back to you soon.",
+        });
+        form.reset();
+      } else {
+        throw new Error("Form submission failed");
+      }
+    } catch (error) {
       toast({
         variant: "destructive",
         title: "Uh oh! Something went wrong.",
-        description: result.message,
+        description: "There was a problem with your request. Please try again.",
       });
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
