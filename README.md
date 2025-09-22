@@ -196,13 +196,14 @@ npm run dev
 ---
 
 ## 👨‍💻 Team Forzentix
->>>>>>> 7a54cba21fec42c42598f5531a41961d955be4de
 
 | Name          | Role              | GitHub                                      |
 | ------------- | ----------------- | ------------------------------------------  |
 |** Ali Rizvi **| Backend Architect | [@ali-rizvi](https://github.com/alirizvi11) |
 |** Lokendra ** | Frontend Lead     | [@loky](https://github.com/guddubhaiya07)   |
-|**  Abhay   ** | Blockchain Dev    | [@abhay](https://github.com/abhi9519-ux)    |
+|**  Ayaan   ** | Blockchain Dev    | [@ayan](https://github.com/Jackhaider)      |
+|**  Abhay   ** | PPT&Presentaion   | [@abhay](https://github.com/abhi9519-ux)    |
+
 
 ---
 ## 📬 Contact
